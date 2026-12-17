@@ -1,0 +1,5 @@
+storyctf
+storyctf.exe
+dist/
+internal/app/testdata/node_modules/
+*.log

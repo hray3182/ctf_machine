@@ -1,0 +1,1814 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>角落私訊紀錄</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a reading column of chapters; each chapter is a gallery of phone screens captioned like evidence tags, with 阿哲's unpublished drafts filed between them. */
+:root {
+  --paper: #eef0f4; --surface: #ffffff; --ink: #1b1d26; --ink-soft: #5b6072; --rule: #d6d9e2;
+  --accent: #6a3fd8; --accent-soft: #ece6fb;
+  --sweet: #b4436c; --sweet-bg: #fbe7ef; --cold: #3c6488; --cold-bg: #e3edf6; --hot: #b3261e; --hot-bg: #fde4e1; --calm: #2f7a55; --calm-bg: #e0f2e8;
+  --draft-bg: #fbfaf6; --draft-rule: #e6e2d6;
+  --code-bg: #14161d; --code-fg: #d7dbe6;
+  --font-display: "Noto Serif TC", "Songti TC", serif;
+  --font-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  /* the phone screens are always IG dark mode */
+  --ig-bg: #000; --ig-line: #262626; --ig-text: #f5f5f5; --ig-muted: #a8a8a8; --ig-theirs: #262626;
+  --ig-mine-a: #a033ff; --ig-mine-b: #5b51d8; --ig-mine-c: #3a7bfd;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #111319; --surface: #1a1d26; --ink: #e8e9ef; --ink-soft: #9ca1b3; --rule: #2c303d;
+  --accent: #a98bff; --accent-soft: #2a2342;
+  --sweet: #f08bb0; --sweet-bg: #3a1f2b; --cold: #8fb6dc; --cold-bg: #1c2a38; --hot: #ff8a80; --hot-bg: #3b1d1b; --calm: #7fd1a5; --calm-bg: #19302a;
+  --draft-bg: #1d1f24; --draft-rule: #33363f; --code-bg: #0b0c10; --code-fg: #d7dbe6; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --paper: #111319; --surface: #1a1d26; --ink: #e8e9ef; --ink-soft: #9ca1b3; --rule: #2c303d;
+  --accent: #a98bff; --accent-soft: #2a2342;
+  --sweet: #f08bb0; --sweet-bg: #3a1f2b; --cold: #8fb6dc; --cold-bg: #1c2a38; --hot: #ff8a80; --hot-bg: #3b1d1b; --calm: #7fd1a5; --calm-bg: #19302a;
+  --draft-bg: #1d1f24; --draft-rule: #33363f; --code-bg: #0b0c10; --code-fg: #d7dbe6; color-scheme: dark }
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.7;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 48px 72px; display: grid; gap: 56px; }
+a { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+.mast { display: grid; gap: 14px; max-width: 760px; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; color: var(--ink-soft); text-transform: uppercase; }
+h1 { font-family: var(--font-display); font-weight: 900; font-size: clamp(36px, 6vw, 60px); line-height: 1.1; margin: 0; text-wrap: balance; }
+h1 em { font-style: normal; color: var(--accent); }
+.mast p { margin: 0; color: var(--ink-soft); max-width: 62ch; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--ink-soft); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.dot.me { background: linear-gradient(180deg, var(--ig-mine-a), var(--ig-mine-c)); }
+.dot.her { background: var(--ig-theirs); border: 1px solid var(--rule); }
+
+.toc { display: grid; gap: 10px; }
+.toc-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.toc-row b { font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--ink-soft); min-width: 3.5em; }
+.chip { font-family: var(--font-mono); font-size: 12.5px; text-decoration: none; color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 999px; padding: 2px 10px; font-variant-numeric: tabular-nums; }
+.chip:hover { border-color: var(--accent); color: var(--accent); }
+
+.chapter { display: grid; gap: 22px; }
+.chapter-head { display: grid; gap: 6px; border-top: 2px solid var(--ink); padding-top: 14px; max-width: 760px; }
+.chapter-head .tag { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; color: var(--accent); }
+h2 { font-family: var(--font-display); font-weight: 900; font-size: 30px; line-height: 1.25; margin: 0; text-wrap: balance; }
+.chapter-head p { margin: 0; color: var(--ink-soft); }
+
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 40px 28px; align-items: start; }
+.entry { display: grid; gap: 12px; min-width: 0; scroll-margin-top: 24px; }
+.cap { display: grid; gap: 6px; }
+.cap-top { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.date { font-family: var(--font-mono); font-weight: 600; font-size: 15px; font-variant-numeric: tabular-nums; }
+.label { font-weight: 700; font-size: 16px; }
+.mood { font-size: 12px; font-weight: 700; border-radius: 999px; padding: 1px 9px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+.mood.sweet { background: var(--sweet-bg); color: var(--sweet); }
+.mood.cold { background: var(--cold-bg); color: var(--cold); }
+.mood.hot { background: var(--hot-bg); color: var(--hot); }
+.mood.calm { background: var(--calm-bg); color: var(--calm); }
+.desc { margin: 0; font-size: 13.5px; color: var(--ink-soft); line-height: 1.65; }
+
+.phone-shell { width: 100%; max-width: 390px; border-radius: 34px; overflow: hidden; border: 1px solid var(--rule);
+  background: var(--ig-bg); color: var(--ig-text); font-size: 15px; line-height: 1.35;
+  font-family: -apple-system, "SF Pro Text", "Noto Sans TC", "PingFang TC", sans-serif; -webkit-font-smoothing: antialiased; }
+.phone-shell .phone { width: 100%; }
+
+.draft { background: var(--draft-bg); border: 1px solid var(--draft-rule); border-radius: 6px; padding: 18px 20px; display: grid; gap: 10px; max-width: 390px; }
+.draft .kind { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .06em; color: var(--ink-soft); text-transform: uppercase; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.draft h3 { margin: 0; font-size: 17px; line-height: 1.4; }
+.draft h3.untitled { color: var(--ink-soft); font-weight: 500; font-style: italic; }
+.draft .body { display: grid; gap: 4px; font-size: 14.5px; }
+.draft .body p { margin: 0; }
+.draft .body p:first-child { color: var(--ink-soft); }
+
+.repost { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 20px 22px; max-width: 640px; display: grid; gap: 8px; }
+.repost h3 { margin: 0; font-size: 18px; }
+.repost p { margin: 0; }
+.repost .meta { font-family: var(--font-mono); font-size: 12px; color: var(--ink-soft); }
+.repost .note { font-size: 13.5px; color: var(--ink-soft); }
+
+.log { overflow-x: auto; background: var(--code-bg); color: var(--code-fg); border-radius: 8px; padding: 18px 20px; font-family: var(--font-mono); font-size: 13px; line-height: 1.8; max-width: 100%; }
+.log pre { margin: 0; }
+.notes { margin: 0; padding-left: 1.2em; color: var(--ink-soft); max-width: 70ch; display: grid; gap: 6px; }
+.foot { font-size: 13px; color: var(--ink-soft); border-top: 1px solid var(--rule); padding-top: 16px; }
+.foot code { font-family: var(--font-mono); font-size: 12.5px; }
+
+@media (max-width: 420px) { .gallery { grid-template-columns: 1fr; } h2 { font-size: 26px; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html { scroll-behavior: smooth; }
+
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; max-width: 900px; }
+.steps a { display: grid; gap: 2px; text-decoration: none; color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px; font-size: 13.5px; }
+.steps a:hover { border-color: var(--accent); }
+.steps b { font-family: var(--font-mono); font-size: 12px; color: var(--accent); }
+.drafts { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; align-items: start; }
+.draft .body p.quote { color: var(--ink); font-weight: 700; }
+.draft .body p { color: var(--ink-soft); }
+.media { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
+.tile { margin: 0; display: grid; gap: 6px; }
+.tile .ph { aspect-ratio: 3 / 4; max-width: 100%; border: 1.5px dashed var(--rule); border-radius: 6px; background: var(--surface); display: grid; place-items: center; text-align: center; padding: 12px; font-size: 13px; color: var(--ink-soft); }
+.tile figcaption { display: grid; gap: 0; font-family: var(--font-mono); font-size: 11px; color: var(--ink-soft); flex-wrap: wrap; }
+.restore { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 390px); gap: 24px; align-items: start; }
+.jump { display: flex; flex-wrap: wrap; gap: 6px; align-content: start; }
+.chip.ev { border-color: var(--accent); }
+.chip.meet { background: var(--accent-soft); }
+.phone-shell.tall .thread { height: min(760px, 78vh); overflow-y: auto; scroll-behavior: auto; }
+.chapter-head.sub { border-top-width: 1px; }
+@media (max-width: 720px) { .restore { grid-template-columns: 1fr; } }
+
+/* ---- phone internals (from the mockup) ---- */
+
+  
+  * { box-sizing: border-box; }
+  
+
+  
+
+  /* ---- status bar ---- */
+  .status {
+    display: flex; justify-content: space-between; align-items: center;
+    height: 44px; padding: 0 26px 0 32px;
+    font-weight: 600; font-size: 16px;
+  }
+  .status .right { display: flex; gap: 6px; align-items: center; }
+
+  /* ---- header ---- */
+  .header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 6px 14px 10px;
+    border-bottom: 1px solid var(--ig-line);
+  }
+  .header .back { width: 24px; height: 24px; flex: none; }
+  .header .who { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; }
+  .header .name { font-weight: 600; font-size: 16px; }
+  .header .sub { font-size: 12px; color: var(--ig-muted); margin-top: 1px; }
+  .header .icons { display: flex; gap: 22px; }
+  .header svg { stroke: var(--ig-text); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  .avatar {
+    flex: none; border-radius: 50%;
+    display: grid; place-items: center;
+    background: linear-gradient(135deg, #f9a8d4, #c084fc 55%, #818cf8);
+    color: #fff; font-weight: 700;
+  }
+  .avatar.lg { width: 34px; height: 34px; font-size: 15px; }
+  .avatar.sm { width: 28px; height: 28px; font-size: 12px; }
+
+  /* ---- thread ---- */
+  .thread { padding: 8px 14px 14px; }
+
+  .stamp {
+    text-align: center; color: var(--ig-muted);
+    font-size: 12px; font-weight: 500;
+    margin: 18px 0 10px;
+  }
+
+  .row { display: flex; align-items: flex-end; gap: 8px; margin-top: 2px; }
+  .row.mine { justify-content: flex-end; }
+  .row .slot { width: 28px; flex: none; }
+
+  .bubble {
+    max-width: 252px;
+    padding: 8px 13px;
+    border-radius: 22px;
+    word-break: break-word;
+    position: relative;
+  }
+  .theirs .bubble { background: var(--ig-theirs); }
+  .mine .bubble {
+    background: linear-gradient(180deg, var(--ig-mine-a), var(--ig-mine-b) 55%, var(--ig-mine-c));
+    background-attachment: fixed;
+  }
+  /* grouped corners */
+  .theirs.g-mid .bubble, .theirs.g-first .bubble { border-bottom-left-radius: 5px; }
+  .theirs.g-mid .bubble, .theirs.g-last .bubble { border-top-left-radius: 5px; }
+  .mine.g-mid .bubble, .mine.g-first .bubble { border-bottom-right-radius: 5px; }
+  .mine.g-mid .bubble, .mine.g-last .bubble { border-top-right-radius: 5px; }
+
+  .emoji-only { font-size: 38px; line-height: 1.1; padding: 2px 4px; }
+
+  .has-react { margin-bottom: 14px; }
+  .react {
+    position: absolute; bottom: -15px;
+    background: #262626; border: 2px solid var(--ig-bg);
+    border-radius: 12px; padding: 1px 5px;
+    font-size: 12px; line-height: 16px;
+  }
+  .mine .react { right: 6px; }
+  .theirs .react { left: 6px; }
+
+  .call {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--ig-theirs); border-radius: 18px;
+    padding: 10px 16px 10px 10px;
+  }
+  .call .icon {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: #3a3a3a; display: grid; place-items: center;
+  }
+  .call.done .icon svg { stroke: var(--ig-text); }
+  .call .icon svg { stroke: #ff5a5f; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .call b { display: block; font-weight: 600; font-size: 14px; }
+  .call span { font-size: 12px; color: var(--ig-muted); }
+
+  .photo {
+    width: 220px; border-radius: 18px; overflow: hidden; background: #1a1a1a;
+  }
+  .photo img { display: block; width: 100%; }
+  .photo .ph-alt { display: none; }
+  .photo.missing {
+    min-height: 170px; padding: 16px;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    border: 1.5px dashed #4a4a4a; background: #121212;
+  }
+  .photo.missing .ph-alt { display: block; color: var(--ig-muted); font-size: 13px; line-height: 1.5; }
+
+  .post {
+    width: 240px; border-radius: 18px; overflow: hidden;
+    background: #262626; border: 1px solid #333;
+  }
+  .post .ph { height: 120px; background: linear-gradient(135deg, #3b2f5c, #1f3a5a); display: grid; place-items: center; font-size: 34px; }
+  .post .meta { padding: 10px 12px 12px; }
+  .post .who { font-size: 12px; color: var(--ig-muted); margin-bottom: 4px; }
+  .post .ttl { font-weight: 600; font-size: 14px; line-height: 1.4; }
+  .post .ex { font-size: 12.5px; color: var(--ig-muted); margin-top: 4px; line-height: 1.45; }
+
+  .unsent {
+    text-align: center; color: var(--ig-muted);
+    font-size: 12.5px; margin: 10px 0;
+  }
+
+  .seen { text-align: right; color: var(--ig-muted); font-size: 12px; margin: 4px 2px 0; }
+
+  /* ---- composer ---- */
+  .composer {
+    display: flex; align-items: center; gap: 10px;
+    margin: 6px 12px 0; padding: 6px 8px 6px 6px;
+    background: #262626; border-radius: 24px;
+  }
+  .composer .cam {
+    width: 32px; height: 32px; border-radius: 50%; flex: none;
+    background: linear-gradient(135deg, var(--ig-mine-a), var(--ig-mine-c));
+    display: grid; place-items: center;
+  }
+  .composer .ph { flex: 1; color: var(--ig-muted); font-size: 15px; }
+  .composer .tools { display: flex; gap: 14px; padding-right: 6px; }
+  .composer svg { stroke: var(--ig-text); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .home-bar { height: 30px; display: grid; place-items: center; }
+  .home-bar i { width: 134px; height: 5px; border-radius: 3px; background: #fff; opacity: .9; }
+
+  
+</style>
+</head>
+<body>
+
+<main class="wrap">
+  <header class="mast">
+    <div class="eyebrow">第六組 · How Well Do You Know WordPress? · 劇情草稿</div>
+    <h1>角落<em>私訊</em>紀錄</h1>
+    <p>前任站長阿哲（逃避型）和女友小芸（焦慮型），2023/7/8 在咖啡廳認識，8/9 交往，11/12 分手。玩家不是一路看感情變差，而是一進後台就知道他們分手了，帶著「為什麼」往回讀，最後在 CH3 的還原預覽裡看到完整的對話。</p>
+    <ol class="steps">
+      <li><a href="#s-blog"><b>未登入</b>公開部落格，沒有對話</a></li>
+      <li><a href="#s-drafts"><b>CH1</b>後台草稿，先知道結局</a></li>
+      <li><a href="#s-media"><b>CH2</b>媒體庫，只有物品</a></li>
+      <li><a href="#s-restore"><b>CH3</b>還原預覽，完整對話</a></li>
+    </ol>
+  </header>
+
+  <section class="chapter" id="s-blog">
+    <div class="chapter-head">
+      <span class="tag">未登入 · 公開部落格</span>
+      <h2>沒有任何對話</h2>
+      <p>只有安全教學、偶爾甜甜地提到女友，還有一篇轉貼。8/16 那篇 Wi-Fi 教學，其實就是他們認識的那天。玩家只知道站長有個女友，感覺有點怪。</p>
+    </div>
+    <article class="repost">
+      <div class="meta">2023/08/16 · 角落 · 安全性</div>
+      <h3>在咖啡廳用公共 Wi-Fi 要注意的事</h3>
+      <p>上個月在常去的咖啡廳，隔壁桌的同學連不上網，跑來問我是不是我的電腦也這樣。順手幫她看了一下，順便寫成這篇。</p>
+      <p class="note">後面是 captive portal、相似熱點、<code>FORCE_SSL_ADMIN</code> 的教學。文末：「這篇是在同一間咖啡廳寫的。一樣是角落那個位子。」</p>
+    </article>
+    <article class="repost">
+      <div class="meta">2023/10/26 · 角落</div>
+      <h3>〈轉貼〉焦慮型 × 逃避型：為什麼你們總是在同一個地方吵架</h3>
+      <p>有人傳給我的，覺得寫得不錯，先存在這裡。</p>
+      <p class="note">備註：逃避型要練習說「我需要一點時間，等等回你」。</p>
+    </article>
+  </section>
+
+  <section class="chapter" id="s-drafts">
+    <div class="chapter-head">
+      <span class="tag">CH1 · 後台 → 草稿（預設帳密）</span>
+      <h2>一進後台，就知道他們分手了</h2>
+      <p>WordPress 的草稿列表新的排最前面。每篇都是技術文章寫到一半歪掉，夾著阿哲截下來的對話。片段沒有上下文，玩家會先對兩個人下判斷。</p>
+    </div>
+    <div class="drafts" id="drafts"></div>
+  </section>
+
+  <section class="chapter" id="s-media">
+    <div class="chapter-head">
+      <span class="tag">CH2 · 備份檔 → 媒體庫（外掛路徑穿越）</span>
+      <h2>只有物品，沒有說明</h2>
+      <p>照片還沒生成，先用文字標示。玩家只看得到檔名和日期，自己拼湊。</p>
+    </div>
+    <div class="media" id="media"></div>
+  </section>
+
+  <section class="chapter" id="s-restore">
+    <div class="chapter-head">
+      <span class="tag">CH3 · 內部還原介面（部署金鑰）</span>
+      <h2>還原預覽：7/8 – 11/12</h2>
+      <p>阿哲的手機備份，模擬成 IG 私訊畫面，一整串連續看完。右邊紫色是阿哲。點日期可以跳到那一天。</p>
+    </div>
+    <div class="restore">
+      <nav class="jump" id="jump" aria-label="跳到日期"></nav>
+      <div class="phone-shell tall" id="thread"></div>
+    </div>
+    <div class="chapter-head sub">
+      <h2>部署紀錄</h2>
+      <p>他說加班、很忙的那幾個晚上，都在家改網站。</p>
+    </div>
+    <div class="log" role="region" aria-label="角落的部署與事件紀錄" tabindex="0"><pre id="log"></pre></div>
+  </section>
+
+  <footer class="foot">對話原始檔在 <code>docs/story-mockup/index.html</code>（網址加 <code>?c=all</code> 看完整一串），大綱、日曆和伏筆在 <code>docs/STORY.md</code>。要改台詞請改原始檔。</footer>
+</main>
+
+<script>
+
+/*
+ * 對話資料。從阿哲（站長）的手機看：me = 阿哲（右邊），her = 小芸（左邊）。
+ * 訊息型別：
+ *   [時間, 'me'|'her', '文字']
+ *   [時間, 'her', {call: 'missed'}]        未接的語音通話
+ *   [時間, 'me', {call: 'voice', dur: '4 小時 32 分'}]   語音通話（已結束，顯示時長）
+ *   [時間, 'her', {call: 'video', dur: '38 分'}]        視訊通話
+ *   [時間, 'her', {unsent: true}]          收回了一則訊息
+ *   [時間, 'me', '文字', {react: '❤️'}]   對方按了反應
+ *   [時間, 'her', {img: 'images/xxx.png', alt: '圖片說明'}]  圖片（檔案不存在時顯示虛線框）
+ *   [時間, 'her', {post: {who: '帳號', title: '標題', excerpt: '摘要'}}]  分享的貼文
+ *   [時間, 'me', {unsent: true}]          你收回了一則訊息
+ * 時間用 'YYYY-MM-DD HH:MM'。
+ */
+const CONVOS = {
+  '0708': {
+    label: '7/8 交換 IG', status: '目前在線上', seen: true,
+    msgs: [
+      ['2023-07-08 16:42', 'her', '👋'],
+      ['2023-07-08 16:43', 'me', '👋'],
+      ['2023-07-08 21:14', 'her', '謝謝你救了我的暑修報告 🥹'],
+      ['2023-07-08 21:31', 'me', '不客氣'],
+      ['2023-07-08 21:31', 'me', '報告寫完了嗎'],
+      ['2023-07-08 21:32', 'her', '寫完了！'],
+      ['2023-07-08 21:32', 'her', '剛剛交出去 🥹'],
+      ['2023-07-08 21:33', 'her', '你好厲害 一分鐘就修好'],
+      ['2023-07-08 21:35', 'me', '只是登入頁沒跳出來而已'],
+      ['2023-07-08 21:35', 'her', '我完全聽不懂 但你好厲害'],
+      ['2023-07-08 21:36', 'her', '你常常去那間嗎'],
+      ['2023-07-08 21:40', 'me', '週末會去'],
+      ['2023-07-08 21:40', 'me', '在家不太能專心'],
+      ['2023-07-08 21:41', 'her', '那我下次看到你要打招呼喔'],
+      ['2023-07-08 21:41', 'her', '不可以假裝不認識我'],
+      ['2023-07-08 21:44', 'me', '好'],
+    ],
+  },
+  '0712': {
+    label: '7/12 美式不加糖', status: '目前在線上', seen: true,
+    msgs: [
+      ['2023-07-12 15:20', 'her', '你在上班嗎'],
+      ['2023-07-12 15:20', 'her', '我在打工 好無聊'],
+      ['2023-07-12 15:21', 'her', {img: 'images/0712-drink-shop.png', alt: '飲料店櫃台上排好的一整排外帶杯'}],
+      ['2023-07-12 15:48', 'me', '在上班'],
+      ['2023-07-12 15:48', 'me', '你在哪間打工'],
+      ['2023-07-12 15:49', 'her', '不告訴你 😂'],
+      ['2023-07-12 15:49', 'her', '欸你上次在喝什麼 黑黑的那個'],
+      ['2023-07-12 15:52', 'me', '美式'],
+      ['2023-07-12 15:52', 'me', '不加糖'],
+      ['2023-07-12 15:52', 'her', '好苦 😖'],
+      ['2023-07-12 15:53', 'her', '你是大人'],
+      ['2023-07-12 15:55', 'me', '你喝什麼'],
+      ['2023-07-12 15:55', 'her', '拿鐵 半糖'],
+      ['2023-07-12 15:55', 'her', '你下次幫我點嘛'],
+      ['2023-07-12 15:56', 'her', '開玩笑的'],
+      ['2023-07-12 16:02', 'me', '好啊'],
+      ['2023-07-12 16:02', 'her', '！！！'],
+      ['2023-07-12 22:30', 'her', '我下班了'],
+      ['2023-07-12 22:30', 'her', '今天搖了一百杯 手好痠'],
+      ['2023-07-12 22:41', 'me', '辛苦了'],
+      ['2023-07-12 22:41', 'her', '你好官方喔 😂'],
+      ['2023-07-12 22:44', 'me', '辛苦了 🙂'],
+      ['2023-07-12 22:44', 'her', '更官方了啦'],
+    ],
+  },
+  '0715': {
+    label: '7/15 那裡是我的位子', status: '目前在線上', seen: true,
+    msgs: [
+      ['2023-07-15 14:02', 'her', '我到了'],
+      ['2023-07-15 14:02', 'her', '你的位子被坐走了欸 😂'],
+      ['2023-07-15 14:05', 'me', '我看到了'],
+      ['2023-07-15 14:05', 'me', '我在你後面'],
+      ['2023-07-15 14:06', 'her', '我幫你占了隔壁'],
+      ['2023-07-15 14:06', 'her', '快點過來'],
+      ['2023-07-15 15:37', 'her', '你為什麼坐在我旁邊還傳訊息'],
+      ['2023-07-15 15:37', 'me', '你在讀書'],
+      ['2023-07-15 15:37', 'me', '不想吵你'],
+      ['2023-07-15 15:38', 'her', '我手機一直震 比較吵 😂'],
+      ['2023-07-15 15:39', 'me', '好 我不傳了'],
+      ['2023-07-15 15:39', 'her', '不是叫你不要傳啦'],
+      ['2023-07-15 18:21', 'her', '謝謝你的拿鐵 🥹'],
+      ['2023-07-15 18:21', 'her', '你真的記得半糖'],
+      ['2023-07-15 18:30', 'me', '你說過'],
+      ['2023-07-15 18:31', 'her', '下禮拜你還會坐那裡嗎'],
+      ['2023-07-15 18:33', 'me', '會吧'],
+      ['2023-07-15 18:33', 'me', '那裡是我的位子'],
+      ['2023-07-15 18:34', 'her', '今天明明被別人坐走了 😂'],
+    ],
+  },
+  '0719': {
+    label: '7/19 第一次打電話', status: '目前在線上', seen: true,
+    msgs: [
+      ['2023-07-19 21:50', 'her', '欸我跟你說'],
+      ['2023-07-19 21:50', 'her', '我朋友小琪最近暈船'],
+      ['2023-07-19 21:50', 'her', '對方是她們系上的學長'],
+      ['2023-07-19 21:51', 'her', '每次約都遲到 上次遲到四十分鐘'],
+      ['2023-07-19 21:51', 'her', '然後小琪還說他很忙很可憐'],
+      ['2023-07-19 21:52', 'her', '我快氣死'],
+      ['2023-07-19 21:58', 'me', '嗯'],
+      ['2023-07-19 21:58', 'her', '你是不是覺得很無聊 😂'],
+      ['2023-07-19 21:59', 'me', '沒有'],
+      ['2023-07-19 21:59', 'me', '四十分鐘有點誇張'],
+      ['2023-07-19 21:59', 'her', '對吧！！！'],
+      ['2023-07-19 22:00', 'her', '我跟她說了三次 她都說學長人很好'],
+      ['2023-07-19 22:01', 'her', '人很好跟遲到四十分鐘是兩件事啊'],
+      ['2023-07-19 22:06', 'me', '你很在乎她'],
+      ['2023-07-19 22:06', 'her', '對啊 她是我最好的朋友'],
+      ['2023-07-19 22:20', 'her', '打字好累'],
+      ['2023-07-19 22:20', 'her', '可以打給你嗎'],
+      ['2023-07-19 22:21', 'me', '可以啊'],
+      ['2023-07-19 22:21', 'her', {call: 'voice', dur: '2 小時 6 分'}],
+      ['2023-07-20 00:28', 'her', '你聲音跟我想的不一樣'],
+      ['2023-07-20 00:28', 'me', '哪裡不一樣'],
+      ['2023-07-20 00:29', 'her', '比較溫柔 🥹'],
+      ['2023-07-20 00:31', 'me', '晚安'],
+      ['2023-07-20 00:31', 'her', '晚安！'],
+    ],
+  },
+  '0722': {
+    label: '7/22 第一次看電影', status: '目前在線上', seen: true,
+    msgs: [
+      ['2023-07-22 18:25', 'her', '我到了 在電影院門口'],
+      ['2023-07-22 18:26', 'me', '我在買票'],
+      ['2023-07-22 18:26', 'me', '你要吃爆米花嗎'],
+      ['2023-07-22 18:26', 'her', '要！焦糖的'],
+      ['2023-07-22 23:05', 'her', '到家了'],
+      ['2023-07-22 23:05', 'her', '今天很開心'],
+      ['2023-07-22 23:06', 'her', {img: 'images/0722-popcorn.png', alt: '吃到只剩一半的焦糖爆米花'}],
+      ['2023-07-22 23:06', 'her', '我帶回家了 😂'],
+      ['2023-07-22 23:11', 'me', '我也是'],
+      ['2023-07-22 23:12', 'her', '你剛剛是不是在電影院睡著'],
+      ['2023-07-22 23:14', 'me', '沒有'],
+      ['2023-07-22 23:14', 'me', '閉目養神'],
+      ['2023-07-22 23:14', 'her', '你明明有打呼 😂'],
+    ],
+  },
+  '0726': {
+    label: '7/26 你在忙嗎', status: '目前在線上', seen: true,
+    msgs: [
+      ['2023-07-26 20:10', 'her', '今天打工遇到一個奧客'],
+      ['2023-07-26 20:10', 'her', '點了十杯 然後全部要改甜度'],
+      ['2023-07-26 20:11', 'her', '我差點爆炸'],
+      ['2023-07-26 21:40', 'her', '你在忙嗎'],
+      ['2023-07-26 23:15', 'her', '沒事 我只是問問'],
+      ['2023-07-26 23:15', 'her', '晚安'],
+      ['2023-07-27 07:48', 'me', '抱歉 昨天很早睡'],
+      ['2023-07-27 07:48', 'me', '十杯全部改甜度很誇張'],
+      ['2023-07-27 07:52', 'her', '你有看！'],
+      ['2023-07-27 07:52', 'her', '沒關係啦 😂'],
+      ['2023-07-27 07:53', 'her', '我還以為你不想理我了'],
+      ['2023-07-27 08:01', 'me', '沒有'],
+      ['2023-07-27 08:01', 'me', '只是累了'],
+    ],
+  },
+  '0729': {
+    label: '7/29 夜市，送到樓下', status: '目前在線上', seen: true,
+    msgs: [
+      ['2023-07-29 19:02', 'her', '我到了 捷運站 2 號出口'],
+      ['2023-07-29 19:03', 'me', '我看到你了'],
+      ['2023-07-29 22:48', 'her', '你走回去了嗎'],
+      ['2023-07-29 22:50', 'me', '在路上'],
+      ['2023-07-29 22:50', 'her', '謝謝你送我到樓下 🥹'],
+      ['2023-07-29 22:51', 'her', '你明明住反方向'],
+      ['2023-07-29 22:55', 'me', '順路'],
+      ['2023-07-29 22:55', 'her', '才不順路 😂'],
+      ['2023-07-29 22:56', 'her', '下次換我送你'],
+      ['2023-07-29 22:58', 'me', '那就沒完沒了了'],
+      ['2023-07-29 22:58', 'her', '那就沒完沒了啊'],
+      ['2023-07-29 22:59', 'me', '那攤冬天會賣燒仙草'],
+      ['2023-07-29 22:59', 'me', '到時候再來'],
+      ['2023-07-29 23:00', 'her', '你說的喔'],
+      ['2023-07-29 23:00', 'her', '冬天'],
+      ['2023-07-29 23:01', 'me', '嗯 冬天'],
+      ['2023-07-29 23:02', 'her', '欸你剛剛有看到我把蔥全部挑掉嗎'],
+      ['2023-07-29 23:04', 'me', '有'],
+      ['2023-07-29 23:04', 'me', '你挑了十分鐘'],
+      ['2023-07-29 23:04', 'her', '不要記這種東西啦 😭'],
+    ],
+  },
+  '0803': {
+    label: '8/3 你比較不一樣', status: '目前在線上', seen: true,
+    msgs: [
+      ['2023-08-03 23:30', 'her', '欸 可以問你一個問題嗎'],
+      ['2023-08-03 23:31', 'me', '問啊'],
+      ['2023-08-03 23:31', 'her', '你最近有在跟別人聊天嗎'],
+      ['2023-08-03 23:31', 'her', '我是說 像這樣'],
+      ['2023-08-03 23:35', 'me', '沒有'],
+      ['2023-08-03 23:35', 'me', '我不太跟人聊天'],
+      ['2023-08-03 23:36', 'her', '可是你都有回我'],
+      ['2023-08-03 23:38', 'me', '你比較不一樣'],
+      ['2023-08-03 23:38', 'her', '🥹🥹🥹'],
+      ['2023-08-03 23:39', 'her', '我要截圖'],
+      ['2023-08-03 23:39', 'me', '不要'],
+      ['2023-08-03 23:40', 'her', '截了 😂'],
+      ['2023-08-03 23:42', 'her', '對了'],
+      ['2023-08-03 23:42', 'her', '暑假快結束了 我還沒去海邊 😭'],
+      ['2023-08-03 23:44', 'me', '我帶你去'],
+      ['2023-08-03 23:44', 'me', '墾丁'],
+      ['2023-08-03 23:44', 'her', '！！！'],
+      ['2023-08-03 23:45', 'her', '真的假的'],
+      ['2023-08-03 23:46', 'me', '等我請得到假'],
+      ['2023-08-03 23:46', 'her', '這個我也要截圖'],
+      ['2023-08-03 23:47', 'me', '截吧'],
+    ],
+  },
+  '0808': {
+    label: '8/8 明天說', status: '目前在線上', seen: true,
+    msgs: [
+      ['2023-08-08 21:10', 'me', '明天下班要不要吃飯'],
+      ['2023-08-08 21:10', 'her', '要！！'],
+      ['2023-08-08 21:11', 'her', '吃什麼'],
+      ['2023-08-08 21:14', 'me', '你決定'],
+      ['2023-08-08 21:14', 'her', '那間咖哩！上次說想吃的那間'],
+      ['2023-08-08 21:15', 'me', '好 七點'],
+      ['2023-08-08 21:16', 'her', '你是不是有話要跟我說'],
+      ['2023-08-08 21:16', 'her', '你約我的語氣好正式 😂'],
+      ['2023-08-08 21:20', 'me', '明天說'],
+      ['2023-08-08 21:20', 'her', '！！！！'],
+      ['2023-08-08 21:21', 'her', '我今天會睡不著啦'],
+      ['2023-08-08 21:30', 'me', '晚安'],
+      ['2023-08-08 21:30', 'her', '怎麼可以就這樣晚安 😭'],
+    ],
+  },
+  '0810': {
+    label: '8/10 早安女朋友', status: '目前在線上', seen: true,
+    msgs: [
+      ['2023-08-10 08:02', 'me', '早安'],
+      ['2023-08-10 08:02', 'me', '女朋友'],
+      ['2023-08-10 08:15', 'her', '早安男朋友 🥹'],
+      ['2023-08-10 08:15', 'her', '你好早起'],
+      ['2023-08-10 08:16', 'me', '要上班啊'],
+      ['2023-08-10 08:16', 'me', '你繼續睡'],
+      ['2023-08-10 08:17', 'her', '被你吵醒了 睡不回去了 😤'],
+      ['2023-08-10 08:17', 'her', '中午吃什麼要跟我說'],
+      ['2023-08-10 12:31', 'me', {img: 'images/0810-bento.png', alt: '公司樓下的雞腿便當'}],
+      ['2023-08-10 12:31', 'me', '公司樓下的便當'],
+      ['2023-08-10 12:31', 'me', '雞腿'],
+      ['2023-08-10 12:32', 'her', '好健康喔'],
+      ['2023-08-10 12:32', 'her', '我在吃泡麵 🍜'],
+      ['2023-08-10 12:32', 'her', {img: 'images/0810-noodles.png', alt: '宿舍桌上一碗泡麵'}],
+      ['2023-08-10 12:33', 'me', '泡麵不算午餐'],
+      ['2023-08-10 12:33', 'her', '你好囉嗦 😂'],
+      ['2023-08-10 22:50', 'her', '晚安男朋友 ❤️🐻'],
+      ['2023-08-10 22:51', 'me', '晚安'],
+    ],
+  },
+  '0812': {
+    label: '8/12 聊到睡著', status: '目前在線上', seen: true,
+    msgs: [
+      ['2023-08-12 14:58', 'her', '我到了'],
+      ['2023-08-12 14:58', 'her', '在門口'],
+      ['2023-08-12 14:59', 'me', '看到你了'],
+      ['2023-08-12 22:40', 'me', '到家了嗎'],
+      ['2023-08-12 22:41', 'her', '到了 今天好開心 🥹'],
+      ['2023-08-12 22:45', 'me', {call: 'voice', dur: '4 小時 32 分'}],
+      ['2023-08-13 03:17', 'me', '你睡著了 我先掛囉'],
+      ['2023-08-13 03:17', 'me', '晚安'],
+      ['2023-08-13 09:02', 'her', '我昨天睡著了 😂'],
+      ['2023-08-13 09:03', 'her', '你幹嘛不叫我'],
+      ['2023-08-13 09:10', 'me', '你睡著的聲音很好笑'],
+      ['2023-08-13 09:10', 'her', '！！！'],
+      ['2023-08-13 09:10', 'her', '我會打呼嗎 😱'],
+      ['2023-08-13 09:11', 'me', '一點點'],
+    ],
+  },
+  '0817': {
+    label: '8/17 你記得', status: '目前在線上', seen: true,
+    msgs: [
+      ['2023-08-17 20:05', 'her', '欸欸欸'],
+      ['2023-08-17 20:05', 'her', '小琪跟她暈船的那個學長在一起了'],
+      ['2023-08-17 20:06', 'her', '我就說吧'],
+      ['2023-08-17 20:08', 'me', '你上次有說'],
+      ['2023-08-17 20:08', 'her', '你記得！'],
+      ['2023-08-17 20:09', 'her', '我那時候講好久 我以為你沒在聽'],
+      ['2023-08-17 20:10', 'me', '有在聽啊'],
+      ['2023-08-17 20:10', 'me', '很愛遲到那個學長'],
+      ['2023-08-17 20:11', 'her', '對！！！ 😂'],
+      ['2023-08-17 20:12', 'her', '那我們四個找一天吃飯！'],
+      ['2023-08-17 20:12', 'her', '小琪說她想看你很久了'],
+      ['2023-08-17 20:15', 'me', '好啊'],
+      ['2023-08-17 20:15', 'her', '我跟她說喔 😆'],
+      ['2023-08-17 21:30', 'her', '你在幹嘛'],
+      ['2023-08-17 21:31', 'me', '在弄網站的版面'],
+      ['2023-08-17 21:31', 'me', '首頁好像太空了'],
+      ['2023-08-17 21:32', 'her', '放我拍的咖啡廳照片啊'],
+      ['2023-08-17 21:33', 'me', '好'],
+      ['2023-08-17 21:33', 'me', '等等傳原檔給我', {react: '❤️'}],
+      ['2023-08-17 23:40', 'her', '晚安 ❤️🐻'],
+      ['2023-08-17 23:41', 'me', '晚安'],
+    ],
+  },
+  '0819': {
+    label: '8/19 牙刷', status: '目前在線上', seen: true,
+    msgs: [
+      ['2023-08-19 13:20', 'her', '我到你家樓下了'],
+      ['2023-08-19 13:21', 'me', '下去接你'],
+      ['2023-08-19 22:30', 'her', '我到家了'],
+      ['2023-08-19 22:31', 'her', '欸 我牙刷忘在你那'],
+      ['2023-08-19 22:31', 'her', '還是可以直接放你那嗎 😳'],
+      ['2023-08-19 22:33', 'me', '好'],
+      ['2023-08-19 22:33', 'her', '粉紅色那支是我的喔 不准用'],
+      ['2023-08-19 22:34', 'me', '我又不會用'],
+      ['2023-08-19 22:36', 'me', {call: 'voice', dur: '2 小時 5 分'}],
+      ['2023-08-20 00:43', 'her', '晚安 ❤️🐻'],
+      ['2023-08-20 00:43', 'me', '晚安'],
+    ],
+  },
+  '0822': {
+    label: '8/22 七夕', status: '目前在線上', seen: true,
+    msgs: [
+      ['2023-08-22 18:10', 'her', '欸'],
+      ['2023-08-22 18:10', 'her', '今天幾號'],
+      ['2023-08-22 18:14', 'me', '22？'],
+      ['2023-08-22 18:14', 'her', '所以今天是什麼日子'],
+      ['2023-08-22 18:20', 'me', '……'],
+      ['2023-08-22 18:20', 'me', '七夕'],
+      ['2023-08-22 18:21', 'her', '你剛剛去查的對不對 😤'],
+      ['2023-08-22 18:21', 'me', '我現在去買花'],
+      ['2023-08-22 18:22', 'her', '你下班了喔'],
+      ['2023-08-22 18:22', 'me', '剛下班 等我'],
+      ['2023-08-22 19:05', 'me', {img: 'images/0822-flowers.png', alt: '便利商店買的一小束花'}],
+      ['2023-08-22 19:05', 'me', '只剩這個'],
+      ['2023-08-22 19:06', 'her', '便利商店的花喔 😂😂'],
+      ['2023-08-22 19:06', 'her', '好啦 我收下'],
+      ['2023-08-22 19:30', 'me', '我到了'],
+      ['2023-08-22 23:10', 'me', '我把紀念日都設成手機提醒了'],
+      ['2023-08-22 23:10', 'me', '不會再忘了'],
+      ['2023-08-22 23:11', 'her', '你說的喔'],
+      ['2023-08-22 23:11', 'me', '我說的', {react: '❤️'}],
+    ],
+  },
+  '0824': {
+    label: '8/24 你決定', status: '目前在線上', seen: true,
+    msgs: [
+      ['2023-08-24 12:10', 'her', '我打工的店今天超多人'],
+      ['2023-08-24 12:10', 'her', '手都要斷了'],
+      ['2023-08-24 12:15', 'me', '辛苦了'],
+      ['2023-08-24 12:15', 'me', '晚上吃好一點'],
+      ['2023-08-24 12:16', 'her', '你要請我嗎 😌'],
+      ['2023-08-24 12:20', 'me', '好'],
+      ['2023-08-24 12:20', 'me', '你想吃什麼'],
+      ['2023-08-24 12:21', 'her', '不知道 你決定'],
+      ['2023-08-24 12:21', 'me', '……'],
+      ['2023-08-24 12:22', 'her', '😂😂 開玩笑的 我想吃咖哩'],
+      ['2023-08-24 19:40', 'me', '我到了'],
+      ['2023-08-24 23:30', 'her', '晚安 ❤️🐻'],
+      ['2023-08-24 23:31', 'me', '晚安'],
+    ],
+  },
+  '0826': {
+    label: '8/26 又聊到兩點', status: '目前在線上', seen: true,
+    msgs: [
+      ['2023-08-26 11:58', 'her', '我到了'],
+      ['2023-08-26 11:58', 'me', '我也到了 你在哪'],
+      ['2023-08-26 11:59', 'her', '我看到你了 🙋'],
+      ['2023-08-26 23:05', 'her', '到家了'],
+      ['2023-08-26 23:06', 'me', {call: 'voice', dur: '3 小時 18 分'}],
+      ['2023-08-27 02:26', 'her', '晚安 ❤️🐻'],
+      ['2023-08-27 02:26', 'me', '晚安'],
+    ],
+  },
+  '0828': {
+    label: '8/28 橘貓 404', status: '目前在線上', seen: true,
+    msgs: [
+      ['2023-08-28 17:45', 'her', {img: 'images/0828-cat.png', alt: '巷口趴著的一隻胖橘貓'}],
+      ['2023-08-28 17:45', 'her', '巷口那隻橘貓又在了'],
+      ['2023-08-28 17:46', 'her', '牠比我胖'],
+      ['2023-08-28 17:50', 'me', '牠比你胖很多'],
+      ['2023-08-28 17:50', 'her', '你是不是在說我也胖 😤'],
+      ['2023-08-28 17:51', 'me', '沒有'],
+      ['2023-08-28 17:51', 'me', '牠很胖 你剛好'],
+      ['2023-08-28 17:52', 'her', '好 這次放過你'],
+      ['2023-08-28 17:53', 'her', '我要幫牠取名字'],
+      ['2023-08-28 17:53', 'her', '叫 404 好了 你網站那個'],
+      ['2023-08-28 17:54', 'me', '為什麼'],
+      ['2023-08-28 17:54', 'her', '因為我每次想摸牠 牠都找不到 😂'],
+      ['2023-08-28 17:55', 'me', '好爛 但我喜歡', {react: '❤️'}],
+    ],
+  },
+  '0830': {
+    label: '8/30 在想你', status: '目前在線上', seen: true,
+    msgs: [
+      ['2023-08-30 21:00', 'me', '你在幹嘛'],
+      ['2023-08-30 21:02', 'her', '在看劇'],
+      ['2023-08-30 21:02', 'her', '你呢'],
+      ['2023-08-30 21:03', 'me', '在想你'],
+      ['2023-08-30 21:03', 'her', '！！！'],
+      ['2023-08-30 21:03', 'her', '你是誰 把我男友還來'],
+      ['2023-08-30 21:04', 'me', '😂'],
+      ['2023-08-30 21:04', 'me', '網站寫完一篇 想說跟你講'],
+      ['2023-08-30 21:05', 'her', '寫什麼'],
+      ['2023-08-30 21:05', 'me', 'WordPress 不要用預設密碼'],
+      ['2023-08-30 21:06', 'her', '好無聊 但你好棒'],
+      ['2023-08-30 23:50', 'her', '晚安 ❤️🐻'],
+      ['2023-08-30 23:51', 'me', '晚安'],
+    ],
+  },
+  '0907': {
+    label: '9/7 我可以教你', status: '目前在線上', seen: true,
+    msgs: [
+      ['2023-09-07 22:10', 'her', '下禮拜就開學了 😭'],
+      ['2023-09-07 22:11', 'her', '暑假怎麼這麼快'],
+      ['2023-09-07 22:13', 'me', '你這學期課多嗎'],
+      ['2023-09-07 22:13', 'her', '超多 還有統計'],
+      ['2023-09-07 22:14', 'her', '我統計超爛的'],
+      ['2023-09-07 22:15', 'me', '我可以教你'],
+      ['2023-09-07 22:15', 'her', '真的假的 你會統計？'],
+      ['2023-09-07 22:16', 'me', '會一點'],
+      ['2023-09-07 22:16', 'her', '那我期中考就靠你了 🥹'],
+      ['2023-09-07 23:58', 'her', '晚安 ❤️🐻'],
+      ['2023-09-07 23:58', 'me', '晚安'],
+    ],
+  },
+  '0910': {
+    label: '9/10 每週三', status: '目前在線上', seen: true,
+    msgs: [
+      ['2023-09-10 21:30', 'her', '明天開學了'],
+      ['2023-09-10 21:30', 'her', '以後平日很難見面了 🥲'],
+      ['2023-09-10 21:35', 'me', '那每週三一起吃飯'],
+      ['2023-09-10 21:35', 'me', '我下班去你學校附近'],
+      ['2023-09-10 21:36', 'her', '每週三？'],
+      ['2023-09-10 21:36', 'me', '每週三'],
+      ['2023-09-10 21:37', 'her', '你說的喔 不准黃牛'],
+      ['2023-09-10 21:37', 'me', '我設提醒', {react: '❤️'}],
+    ],
+  },
+  '0911': {
+    label: '9/11 開學', status: '目前在線上', seen: true,
+    msgs: [
+      ['2023-09-11 12:30', 'her', '第一堂課就點名 😭'],
+      ['2023-09-11 12:31', 'her', '教授好兇'],
+      ['2023-09-11 12:40', 'me', '撐住'],
+      ['2023-09-11 17:20', 'her', '我交到新朋友了 坐我隔壁的'],
+      ['2023-09-11 17:25', 'me', '那很好啊'],
+      ['2023-09-11 22:00', 'her', {call: 'voice', dur: '1 小時 20 分'}],
+      ['2023-09-11 23:25', 'her', '晚安 ❤️🐻'],
+      ['2023-09-11 23:25', 'me', '晚安'],
+    ],
+  },
+  '0913': {
+    label: '9/13 第一個週三', status: '目前在線上', seen: true,
+    msgs: [
+      ['2023-09-13 18:50', 'me', '我到你學校門口了'],
+      ['2023-09-13 18:52', 'her', '來了來了 🏃‍♀️'],
+      ['2023-09-13 22:15', 'her', '到家了'],
+      ['2023-09-13 22:16', 'her', '第一個週三 ✅'],
+      ['2023-09-13 22:20', 'me', '✅'],
+    ],
+  },
+  '0918': {
+    label: '9/18 位置分享', status: '目前在線上', seen: true,
+    msgs: [
+      ['2023-09-18 22:40', 'her', '系上迎新結束了'],
+      ['2023-09-18 22:40', 'her', '好晚 外面好暗 😨'],
+      ['2023-09-18 22:41', 'me', '你在哪'],
+      ['2023-09-18 22:41', 'me', '我去接你'],
+      ['2023-09-18 22:42', 'her', '不用啦 你明天要上班'],
+      ['2023-09-18 22:42', 'her', '我走回去就好'],
+      ['2023-09-18 22:44', 'me', '那你到家跟我說'],
+      ['2023-09-18 22:45', 'her', '欸 我們開位置分享好不好'],
+      ['2023-09-18 22:45', 'her', '你也看得到我 這樣你就不用擔心'],
+      ['2023-09-18 22:47', 'me', '好'],
+      ['2023-09-18 22:47', 'me', '開了'],
+      ['2023-09-18 23:01', 'her', '我到家了'],
+      ['2023-09-18 23:01', 'her', '你有看到我的點點在動嗎 😂'],
+      ['2023-09-18 23:02', 'me', '有 一路看你走回去', {react: '❤️'}],
+    ],
+  },
+  '0925': {
+    label: '9/25 要加班', status: '目前在線上', seen: true,
+    msgs: [
+      ['2023-09-25 19:30', 'her', '你下班了嗎'],
+      ['2023-09-25 19:31', 'her', '今天想跟你講電話'],
+      ['2023-09-25 19:50', 'me', '今天要加班'],
+      ['2023-09-25 19:50', 'me', '不能聊了'],
+      ['2023-09-25 19:51', 'her', '好 辛苦了 ❤️'],
+      ['2023-09-25 19:51', 'her', '不要太累喔'],
+      ['2023-09-25 23:30', 'her', '晚安 ❤️🐻'],
+      ['2023-09-25 23:58', 'me', '晚安'],
+    ],
+  },
+  '0929': {
+    label: '9/29 中秋', status: '目前在線上', seen: true,
+    msgs: [
+      ['2023-09-29 17:30', 'her', {img: 'images/0929-bbq.png', alt: '中秋節烤肉架上的肉片和玉米'}],
+      ['2023-09-29 17:30', 'her', '我家在烤肉 🍖'],
+      ['2023-09-29 17:31', 'her', '我媽問你要不要來'],
+      ['2023-09-29 17:40', 'me', '下次'],
+      ['2023-09-29 17:40', 'her', '好吧'],
+      ['2023-09-29 17:41', 'her', '你中秋都一個人喔'],
+      ['2023-09-29 17:45', 'me', '習慣了'],
+      ['2023-09-29 17:46', 'her', '你家人呢'],
+      ['2023-09-29 17:52', 'me', '不太聯絡'],
+      ['2023-09-29 17:52', 'her', '喔……'],
+      ['2023-09-29 17:53', 'her', '那我帶烤肉回去給你'],
+      ['2023-09-29 17:53', 'her', '不准說不用 😤'],
+      ['2023-09-29 18:01', 'me', '好', {react: '❤️'}],
+    ],
+  },
+  '1003': {
+    label: '10/3 專案很趕', status: '目前在線上', seen: true,
+    msgs: [
+      ['2023-10-03 20:10', 'her', {post: {who: '工程師迷因', title: '女友：「你在忙嗎」 工程師：「在 debug」 女友：「debug 跟我哪個重要」', excerpt: '工程師：「你也是一個 bug」'}}],
+      ['2023-10-03 20:10', 'her', '好像你 😂'],
+      ['2023-10-03 20:40', 'me', '哈'],
+      ['2023-10-03 20:40', 'me', '最近專案很趕'],
+      ['2023-10-03 20:41', 'her', '好 那你先忙'],
+      ['2023-10-03 20:41', 'her', '晚上要講電話嗎'],
+      ['2023-10-03 21:30', 'me', '今天可能不行'],
+      ['2023-10-03 21:31', 'her', '好 ❤️'],
+    ],
+  },
+  '1005': {
+    label: '10/5 颱風假', status: '目前在線上', seen: true,
+    msgs: [
+      ['2023-10-05 09:00', 'her', '颱風假！！！'],
+      ['2023-10-05 09:00', 'her', '你也放嗎'],
+      ['2023-10-05 09:05', 'me', '放'],
+      ['2023-10-05 09:05', 'her', '那我們一起看那部劇'],
+      ['2023-10-05 09:06', 'her', '你在家我在家 一起按播放'],
+      ['2023-10-05 09:10', 'me', '好'],
+      ['2023-10-05 14:00', 'her', '三'],
+      ['2023-10-05 14:00', 'her', '二'],
+      ['2023-10-05 14:00', 'her', '一'],
+      ['2023-10-05 14:00', 'her', '按！'],
+      ['2023-10-05 14:00', 'me', '我按了'],
+      ['2023-10-05 14:01', 'her', '你快兩秒 😤'],
+      ['2023-10-05 14:01', 'me', '我重來'],
+      ['2023-10-05 14:03', 'her', {call: 'video', dur: '2 小時 12 分'}],
+      ['2023-10-05 16:16', 'her', '好好看 下一集明天看'],
+      ['2023-10-05 16:16', 'me', '好', {react: '❤️'}],
+    ],
+  },
+  '1007': {
+    label: '10/7 國慶連假', status: '目前在線上', seen: true,
+    msgs: [
+      ['2023-10-07 14:10', 'her', '我到了'],
+      ['2023-10-07 14:10', 'me', '門沒鎖'],
+    ],
+  },
+  '1010': {
+    label: '10/10 連假最後一天', status: '目前在線上', seen: true,
+    msgs: [
+      ['2023-10-10 21:30', 'her', '到家了'],
+      ['2023-10-10 21:30', 'her', '我媽臉超臭 😂'],
+      ['2023-10-10 21:32', 'me', '被唸了喔'],
+      ['2023-10-10 21:32', 'her', '說我連假都沒回家'],
+      ['2023-10-10 21:33', 'her', '不管 很開心 ❤️🐻'],
+      ['2023-10-10 21:35', 'me', '我也是'],
+    ],
+  },
+  '1017': {
+    label: '10/17 辛苦了 加油', status: '目前在線上', seen: true,
+    msgs: [
+      ['2023-10-17 21:10', 'her', '我真的要氣死'],
+      ['2023-10-17 21:10', 'her', '小組報告那兩個人完全沒做'],
+      ['2023-10-17 21:10', 'her', '明天就要上台了'],
+      ['2023-10-17 21:11', 'her', '我一個人做到現在'],
+      ['2023-10-17 21:11', 'her', '然後他們還在群組說「辛苦了 你好強」'],
+      ['2023-10-17 21:12', 'her', '好強個頭'],
+      ['2023-10-17 21:12', 'her', '我晚餐也還沒吃'],
+      ['2023-10-17 21:13', 'her', '你在幹嘛'],
+      ['2023-10-17 21:13', 'her', '你可以打給我嗎'],
+      ['2023-10-17 21:14', 'her', '拜託'],
+      ['2023-10-17 21:40', 'me', '辛苦了'],
+      ['2023-10-17 21:40', 'me', '今天好忙 加油'],
+      ['2023-10-17 21:41', 'her', '好'],
+      ['2023-10-17 21:41', 'her', '那你先忙'],
+      ['2023-10-17 23:10', 'me', {call: 'voice', dur: '12 分'}],
+      ['2023-10-17 23:23', 'her', '晚安 ❤️'],
+    ],
+  },
+  '1027': {
+    label: '10/27 沒有吵你喔', status: '目前在線上', seen: true,
+    msgs: [
+      ['2023-10-27 19:20', 'her', {unsent: true}],
+      ['2023-10-27 20:45', 'her', {unsent: true}],
+      ['2023-10-27 23:35', 'her', '我今天跟小琪去吃火鍋'],
+      ['2023-10-27 23:35', 'her', '沒有吵你喔 😌'],
+      ['2023-10-27 23:36', 'her', '超難的'],
+      ['2023-10-27 23:36', 'her', '我一直想傳訊息給你'],
+      ['2023-10-27 23:37', 'her', '我只有看一次你的位置'],
+      ['2023-10-27 23:37', 'her', '真的只有一次'],
+      ['2023-10-27 23:41', 'me', '我有發現'],
+      ['2023-10-27 23:41', 'me', '謝謝你'],
+      ['2023-10-27 23:42', 'me', '火鍋好吃嗎'],
+      ['2023-10-27 23:42', 'her', '好吃！！'],
+      ['2023-10-27 23:43', 'her', '小琪說她跟學長在冷戰'],
+      ['2023-10-27 23:44', 'me', '那個很愛遲到的學長？'],
+      ['2023-10-27 23:44', 'her', '對！！你還記得 😂'],
+      ['2023-10-27 23:45', 'me', '他們後來怎樣'],
+      ['2023-10-27 23:46', 'her', '我明天跟你講 我好睏'],
+      ['2023-10-27 23:46', 'her', '晚安 ❤️🐻'],
+      ['2023-10-27 23:47', 'me', '晚安 ❤️'],
+    ],
+  },
+  '1110': {
+    label: '11/10 到家了', status: '1 小時前上線', seen: false,
+    msgs: [
+      ['2023-11-10 00:52', 'her', '到家了'],
+      ['2023-11-10 00:58', 'me', '嗯 早點睡'],
+    ],
+  },
+  '0809': {
+    label: '8/9 在一起的第一天', status: '目前在線上', seen: true,
+    msgs: [
+      ['2023-08-09 22:48', 'her', '到家了嗎'],
+      ['2023-08-09 22:51', 'me', '到了'],
+      ['2023-08-09 22:51', 'me', '今天很開心'],
+      ['2023-08-09 22:52', 'her', '我也是 🥹'],
+      ['2023-08-09 22:52', 'her', '所以'],
+      ['2023-08-09 22:52', 'her', '我們現在算是在一起了嗎'],
+      ['2023-08-09 22:55', 'me', '我以為剛剛已經講好了'],
+      ['2023-08-09 22:55', 'her', '我想再聽一次嘛'],
+      ['2023-08-09 22:56', 'me', '算'],
+      ['2023-08-09 22:56', 'me', '在一起了', {react: '❤️'}],
+      ['2023-08-09 22:57', 'her', '好 我要去尖叫一下'],
+      ['2023-08-09 22:57', 'her', '晚安男朋友'],
+      ['2023-08-09 22:58', 'me', '晚安'],
+      ['2023-08-09 22:58', 'me', '女朋友'],
+    ],
+  },
+  '0815': {
+    label: '8/15 網站名字是你取的', status: '目前在線上', seen: true,
+    msgs: [
+      ['2023-08-15 20:10', 'me', '欸 我在架部落格'],
+      ['2023-08-15 20:10', 'me', '想不到網站名字'],
+      ['2023-08-15 20:11', 'her', '你要寫什麼'],
+      ['2023-08-15 20:11', 'me', 'WordPress 教學 資安之類的'],
+      ['2023-08-15 20:12', 'her', '好無聊喔 😂'],
+      ['2023-08-15 20:12', 'her', '叫「角落」好了'],
+      ['2023-08-15 20:13', 'me', '為什麼'],
+      ['2023-08-15 20:13', 'her', '你每次去咖啡廳都要坐最角落那個位子啊'],
+      ['2023-08-15 20:13', 'her', '第一次見面也是'],
+      ['2023-08-15 20:14', 'her', {img: 'images/0815-cafe-corner.png', alt: '咖啡廳角落的座位，桌上兩杯咖啡'}],
+      ['2023-08-15 20:14', 'her', '你看 我還有拍'],
+      ['2023-08-15 20:16', 'me', '你那時候就在偷拍喔'],
+      ['2023-08-15 20:16', 'her', '對啊 怎樣 😤'],
+      ['2023-08-15 20:17', 'me', '好 就叫角落'],
+      ['2023-08-15 20:17', 'me', '網站名字是你取的', {react: '❤️'}],
+    ],
+  },
+  '0903': {
+    label: '9/3 沒有蔥的拉麵', status: '目前在線上', seen: true,
+    msgs: [
+      ['2023-09-03 11:50', 'me', '我幫你叫了外送 你在家等'],
+      ['2023-09-03 11:51', 'her', '蛤 為什麼'],
+      ['2023-09-03 11:52', 'me', '你昨天說打工累到不想出門'],
+      ['2023-09-03 12:40', 'her', {img: 'images/0903-ramen.png', alt: '一碗沒有蔥的拉麵'}],
+      ['2023-09-03 12:40', 'her', '你幫我叫的拉麵 真的沒有蔥欸'],
+      ['2023-09-03 12:41', 'her', '你怎麼記得'],
+      ['2023-09-03 12:43', 'me', '你上次挑了二十分鐘'],
+      ['2023-09-03 12:43', 'her', '哪有二十分鐘 😤'],
+      ['2023-09-03 12:44', 'me', '十九分鐘'],
+      ['2023-09-03 12:44', 'her', '吼'],
+      ['2023-09-03 12:45', 'her', '下次換我記你的'],
+      ['2023-09-03 12:45', 'me', '我什麼都吃'],
+      ['2023-09-03 12:46', 'her', '那我記你什麼都吃'],
+      ['2023-09-03 12:46', 'me', '好', {react: '😂'}],
+    ],
+  },
+  '0912': {
+    label: '9/12 你明明在線上', status: '目前在線上', seen: false,
+    msgs: [
+      ['2023-09-12 21:05', 'her', '欸'],
+      ['2023-09-12 21:20', 'her', '你明明在線上'],
+      ['2023-09-12 21:20', 'her', '為什麼不回我 😠'],
+      ['2023-09-12 21:24', 'me', '在看網站的 log'],
+      ['2023-09-12 21:24', 'me', '沒注意到'],
+      ['2023-09-12 21:25', 'her', '什麼是 log'],
+      ['2023-09-12 21:25', 'me', '網站的紀錄 誰來過 做了什麼'],
+      ['2023-09-12 21:26', 'her', '那我的紀錄呢'],
+      ['2023-09-12 21:26', 'her', '我來過 你沒理我'],
+      ['2023-09-12 21:27', 'me', '好 我記下來了'],
+      ['2023-09-12 21:27', 'me', '21:05 小芸來訪 未處理'],
+      ['2023-09-12 21:28', 'her', '😂😂😂'],
+      ['2023-09-12 21:28', 'her', '你好宅'],
+    ],
+  },
+  '0921': {
+    label: '9/21 半夜修電腦', status: '目前在線上', seen: true,
+    msgs: [
+      ['2023-09-21 23:30', 'her', '我電腦突然打不開 報告明天要交 😭'],
+      ['2023-09-21 23:31', 'me', '拿過來'],
+      ['2023-09-21 23:31', 'her', '現在？？'],
+      ['2023-09-21 23:32', 'me', '我去拿 你不用出門'],
+      ['2023-09-22 01:48', 'me', {img: 'images/0922-laptop.png', alt: '深夜書桌上修好的筆電'}],
+      ['2023-09-22 01:48', 'me', '好了 檔案都還在'],
+      ['2023-09-22 01:49', 'me', '順便幫你備份了一份'],
+      ['2023-09-22 01:50', 'her', '你是天使嗎'],
+      ['2023-09-22 01:50', 'her', '我愛你'],
+      ['2023-09-22 02:03', 'me', '快去寫報告'],
+      ['2023-09-22 02:03', 'her', '你都不說你也愛我 🥲'],
+      ['2023-09-22 02:04', 'me', '我不是剛幫你修電腦嗎'],
+      ['2023-09-22 02:04', 'her', '好啦 我知道'],
+      ['2023-09-22 02:04', 'her', '這就是你的我愛你 對吧'],
+      ['2023-09-22 02:05', 'me', '嗯', {react: '❤️'}],
+    ],
+  },
+  '0927': {
+    label: '9/27 我自己可以', status: '目前在線上', seen: true,
+    msgs: [
+      ['2023-09-27 11:02', 'her', '你今天怎麼都沒讀訊息'],
+      ['2023-09-27 13:40', 'me', '感冒 在睡覺'],
+      ['2023-09-27 13:40', 'her', '蛤 很嚴重嗎'],
+      ['2023-09-27 13:41', 'her', '我下課去找你 帶粥給你'],
+      ['2023-09-27 13:43', 'me', '不用'],
+      ['2023-09-27 13:43', 'me', '我自己可以'],
+      ['2023-09-27 13:44', 'her', '你生病欸'],
+      ['2023-09-27 13:44', 'me', '我不想傳染給你'],
+      ['2023-09-27 13:44', 'me', '而且我現在很醜'],
+      ['2023-09-27 13:45', 'her', '我又不在意'],
+      ['2023-09-27 13:50', 'me', '真的不用 我睡一下就好'],
+      ['2023-09-27 13:51', 'her', '好吧'],
+      ['2023-09-27 18:32', 'her', {img: 'images/0927-soup.png', alt: '掛在門把上的一袋粥和運動飲料'}],
+      ['2023-09-27 18:32', 'her', '我掛在你門口了'],
+      ['2023-09-27 18:32', 'her', '我沒按電鈴 你醒來再拿'],
+      ['2023-09-27 18:33', 'her', '不准說不用 😤'],
+      ['2023-09-27 20:15', 'me', '收到了'],
+      ['2023-09-27 20:15', 'me', '謝謝', {react: '❤️'}],
+    ],
+  },
+  '1009': {
+    label: '10/9 兩個月', status: '目前在線上', seen: false,
+    msgs: [
+      ['2023-10-09 18:05', 'me', '我出去一下'],
+      ['2023-10-09 18:05', 'her', '去哪'],
+      ['2023-10-09 18:06', 'me', '秘密'],
+      ['2023-10-09 18:20', 'me', {img: 'images/1009-cake.png', alt: '兩塊小蛋糕和一根數字 2 的蠟燭'}],
+      ['2023-10-09 18:20', 'me', '我去拿蛋糕 等等到'],
+      ['2023-10-09 18:20', 'me', '兩個月'],
+      ['2023-10-09 18:21', 'her', '你記得！！！'],
+      ['2023-10-09 18:21', 'her', '我以為你會忘記'],
+      ['2023-10-09 18:22', 'me', '手機有設提醒'],
+      ['2023-10-09 18:22', 'her', '好不浪漫 😂'],
+      ['2023-10-09 18:22', 'her', '但我好開心'],
+      ['2023-10-09 18:23', 'her', '下個月換我準備'],
+    ],
+  },
+  '1012': {
+    label: '10/12 你可以發網站 就不能發我嗎', status: '目前在線上', seen: false,
+    msgs: [
+      ['2023-10-12 22:10', 'her', '你剛剛發的限動是什麼'],
+      ['2023-10-12 22:11', 'me', '網站更新了一篇文章'],
+      ['2023-10-12 22:11', 'her', '你網站更新可以發限動'],
+      ['2023-10-12 22:12', 'her', '我們在一起兩個月 你一次都沒發過我'],
+      ['2023-10-12 22:14', 'me', '我本來就不太發東西'],
+      ['2023-10-12 22:14', 'me', '跟你沒關係'],
+      ['2023-10-12 22:15', 'her', '怎麼會跟我沒關係'],
+      ['2023-10-12 22:15', 'her', '你的朋友到現在都不知道你有女朋友吧'],
+      ['2023-10-12 22:18', 'me', '有幾個知道啊'],
+      ['2023-10-12 22:18', 'her', '幾個'],
+      ['2023-10-12 22:22', 'me', '好啦 下次發'],
+      ['2023-10-12 22:22', 'her', '你說的喔'],
+    ],
+  },
+  '1011': {
+    label: '10/11 我傳了七則 你只看到咖哩', status: '目前在線上', seen: false,
+    msgs: [
+      ['2023-10-11 12:10', 'her', '跟你說'],
+      ['2023-10-11 12:10', 'her', '今天晚上不能吃飯了 🥲'],
+      ['2023-10-11 12:11', 'her', '分組報告約今天晚上討論 組長說一定要到'],
+      ['2023-10-11 12:11', 'her', '然後我媽剛剛又打來 叫我這週末一定要回家'],
+      ['2023-10-11 12:12', 'her', '所以週六也不行 對不起 😭'],
+      ['2023-10-11 12:12', 'her', '下週三我一定到！'],
+      ['2023-10-11 12:13', 'her', '啊對 今天學餐的咖哩超難吃 🤮'],
+      ['2023-10-11 13:42', 'me', '哪一間的咖哩'],
+      ['2023-10-11 13:43', 'her', '學餐啊 地下室那間'],
+      ['2023-10-11 13:43', 'her', '你有看到我前面說的嗎'],
+      ['2023-10-11 13:51', 'me', '有啊'],
+      ['2023-10-11 13:51', 'me', '辛苦了'],
+      ['2023-10-11 18:42', 'me', '我到了'],
+      ['2023-10-11 18:42', 'me', '你在哪'],
+      ['2023-10-11 18:47', 'her', '？'],
+      ['2023-10-11 18:47', 'her', '我中午不是說今天要討論報告'],
+      ['2023-10-11 18:53', 'me', '抱歉'],
+      ['2023-10-11 18:53', 'me', '我只看到最後一則'],
+      ['2023-10-11 18:54', 'her', '我傳了七則 你只看到咖哩 🙂'],
+      ['2023-10-11 18:55', 'her', '那週六呢'],
+      ['2023-10-11 19:02', 'me', '週六怎麼了'],
+      ['2023-10-11 19:03', 'her', '算了'],
+      ['2023-10-11 21:48', 'her', '重點整理給你'],
+      ['2023-10-11 21:48', 'her', '1. 今天不行'],
+      ['2023-10-11 21:48', 'her', '2. 週末我要回家'],
+      ['2023-10-11 21:49', 'her', '這樣有看到嗎'],
+      ['2023-10-11 21:55', 'me', '有'],
+      ['2023-10-11 21:55', 'me', '對不起'],
+      ['2023-10-11 21:56', 'her', '你以前連小琪的學長遲到幾分鐘都記得'],
+    ],
+  },
+  '1015': {
+    label: '10/15 只有我可以說我媽', status: '目前在線上', seen: false,
+    msgs: [
+      ['2023-10-15 21:12', 'her', '我快被我媽煩死'],
+      ['2023-10-15 21:12', 'her', '今天又在那邊念 說我交男朋友之後都不回家'],
+      ['2023-10-15 21:13', 'her', '然後又拿我跟我表姊比'],
+      ['2023-10-15 21:13', 'her', '表姊多會讀書 多乖 多早回家'],
+      ['2023-10-15 21:14', 'her', '我都二十一歲了欸'],
+      ['2023-10-15 21:16', 'me', '你媽真的管很多'],
+      ['2023-10-15 21:16', 'me', '而且拿你跟別人比很不尊重人'],
+      ['2023-10-15 21:17', 'me', '我覺得她就是控制欲很強'],
+      ['2023-10-15 21:19', 'her', '你又沒見過她'],
+      ['2023-10-15 21:20', 'her', '她也是擔心我啊'],
+      ['2023-10-15 21:20', 'me', '你剛剛不是說被她煩死'],
+      ['2023-10-15 21:21', 'her', '我可以說 你不行'],
+      ['2023-10-15 21:21', 'her', '那是我媽'],
+      ['2023-10-15 21:22', 'her', '我只是想抱怨一下 不是要你幫我罵她'],
+      ['2023-10-15 21:25', 'me', '好 對不起'],
+      ['2023-10-15 21:25', 'me', '那我下次只聽就好'],
+      ['2023-10-15 21:26', 'her', '也不是只聽啦……'],
+      ['2023-10-15 21:26', 'her', '算了 沒事'],
+      ['2023-10-15 21:31', 'her', '我先去洗澡'],
+    ],
+  },
+  '1018': {
+    label: '10/18 我是要你哄我', status: '目前在線上', seen: true,
+    msgs: [
+      ['2023-10-18 18:40', 'her', '你在哪'],
+      ['2023-10-18 18:52', 'her', '我已經在餐廳門口了'],
+      ['2023-10-18 19:05', 'her', '？'],
+      ['2023-10-18 19:21', 'me', '對不起 剛剛在修一個 bug 忘記時間'],
+      ['2023-10-18 19:21', 'me', '我現在出門'],
+      ['2023-10-18 19:22', 'her', '你每次都這樣'],
+      ['2023-10-18 19:22', 'me', '對不起'],
+      ['2023-10-18 19:23', 'me', '對不起啦'],
+      ['2023-10-18 19:23', 'her', '我不是要你跟我說對不起'],
+      ['2023-10-18 19:23', 'her', '我是要你哄我'],
+      ['2023-10-18 19:25', 'me', '要怎麼哄'],
+      ['2023-10-18 19:25', 'her', '這還要我教喔 😤'],
+      ['2023-10-18 19:31', 'me', '不要生氣了好不好'],
+      ['2023-10-18 19:31', 'me', '等等點你最喜歡的那個甜點'],
+      ['2023-10-18 19:31', 'me', '我請'],
+      ['2023-10-18 19:32', 'her', '好爛'],
+      ['2023-10-18 19:32', 'her', '但是有效'],
+      ['2023-10-18 19:33', 'her', '快點來啦 我好餓'],
+      ['2023-10-18 19:33', 'me', '跑步中', {react: '😂'}],
+    ],
+  },
+  '1022': {
+    label: '10/22 手機殼', status: '目前在線上', seen: true,
+    msgs: [
+      ['2023-10-22 21:05', 'her', '欸 昨天看到你手機殼'],
+      ['2023-10-22 21:05', 'her', '好可愛'],
+      ['2023-10-22 21:05', 'her', '裡面那朵乾燥花 是自己做的嗎'],
+      ['2023-10-22 21:09', 'me', '不是'],
+      ['2023-10-22 21:09', 'me', '別人送的'],
+      ['2023-10-22 21:10', 'her', '誰'],
+      ['2023-10-22 21:14', 'me', '前女友'],
+      ['2023-10-22 21:14', 'her', '……'],
+      ['2023-10-22 21:15', 'her', '你用到現在？'],
+      ['2023-10-22 21:15', 'me', '還能用啊'],
+      ['2023-10-22 21:15', 'me', '我真的沒想那麼多'],
+      ['2023-10-22 21:16', 'her', '所以你每天拿手機 都拿著她送的東西'],
+      ['2023-10-22 21:17', 'her', '我們在一起兩個多月 你一次都沒提過'],
+      ['2023-10-22 21:20', 'me', '那我丟掉'],
+      ['2023-10-22 21:20', 'me', '現在丟'],
+      ['2023-10-22 21:22', 'me', {img: 'images/1022-case-trash.png', alt: '垃圾桶裡的透明手機殼，裡面有乾燥花'}],
+      ['2023-10-22 21:22', 'me', '丟了'],
+      ['2023-10-22 21:30', 'me', '週末陪我去買新的？'],
+      ['2023-10-22 21:30', 'me', '你幫我挑'],
+      ['2023-10-22 21:41', 'her', '你真的丟喔'],
+      ['2023-10-22 21:41', 'her', '我又沒叫你丟'],
+      ['2023-10-22 21:52', 'her', '你這樣好像我很小氣欸'],
+      ['2023-10-22 21:53', 'her', '然後還要我陪你去買新的'],
+      ['2023-10-22 21:53', 'her', '好像是我逼你的一樣'],
+      ['2023-10-22 21:58', 'her', '我不是那個意思啦……'],
+      ['2023-10-22 21:58', 'her', '我知道我很難搞'],
+      ['2023-10-22 22:06', 'me', '我不知道要怎麼做你才會開心'],
+    ],
+  },
+  '1024': {
+    label: '10/24 我說沒事你就真的當沒事', status: '目前在線上', seen: true,
+    msgs: [
+      ['2023-10-24 20:30', 'me', '你今天怎麼都沒傳訊息'],
+      ['2023-10-24 20:42', 'her', '沒事'],
+      ['2023-10-24 20:43', 'me', '喔 好'],
+      ['2023-10-24 21:40', 'her', '？'],
+      ['2023-10-24 22:50', 'her', '你真的就這樣喔'],
+      ['2023-10-24 22:50', 'me', '什麼'],
+      ['2023-10-24 22:51', 'her', '我說沒事 你就真的當沒事'],
+      ['2023-10-24 22:51', 'me', '你說沒事啊'],
+      ['2023-10-24 22:52', 'her', '沒事就是有事啊'],
+      ['2023-10-24 22:52', 'her', '這還要我講嗎'],
+      ['2023-10-24 22:55', 'me', '那你有事為什麼要說沒事'],
+      ['2023-10-24 22:56', 'her', '你如果在乎我 就會問啊'],
+      ['2023-10-24 23:01', 'me', '我不會猜'],
+      ['2023-10-24 23:01', 'me', '你直接講好不好'],
+      ['2023-10-24 23:03', 'her', '直接講 你又覺得我在吵'],
+      ['2023-10-24 23:10', 'her', '算了 沒事'],
+    ],
+  },
+  '1025': {
+    label: '10/25 那篇文章', status: '目前在線上', seen: false,
+    msgs: [
+      ['2023-10-25 21:10', 'her', {post: {who: '關係筆記', title: '焦慮型 × 逃避型：為什麼你們總是在同一個地方吵架', excerpt: '一個越追，一個越退。焦慮型需要確認，逃避型需要空間⋯⋯'}}],
+      ['2023-10-25 21:10', 'her', '這個好像我們'],
+      ['2023-10-25 21:11', 'her', '你看第三張那邊'],
+      ['2023-10-25 21:18', 'me', '我看完了'],
+      ['2023-10-25 21:18', 'me', '好像真的是'],
+      ['2023-10-25 21:19', 'her', '你是逃避型 我是焦慮型'],
+      ['2023-10-25 21:19', 'her', '我昨天那樣 好像就是它說的「試探」'],
+      ['2023-10-25 21:21', 'me', '那我不回 就是它說的「關機」'],
+      ['2023-10-25 21:24', 'her', '它說焦慮型要練習直接講需求'],
+      ['2023-10-25 21:24', 'her', '逃避型要練習說「我需要一點時間 等等回你」'],
+      ['2023-10-25 21:25', 'her', '我們一起練習好不好'],
+      ['2023-10-25 21:26', 'me', '好'],
+      ['2023-10-25 21:26', 'me', '一起練習'],
+    ],
+  },
+  '1026': {
+    label: '10/26 你是不是想太多了', status: '目前在線上', seen: false,
+    msgs: [
+      ['2023-10-26 22:40', 'her', '欸'],
+      ['2023-10-26 22:40', 'her', '你最近是不是對我比較冷淡'],
+      ['2023-10-26 22:41', 'her', '回訊息都好短'],
+      ['2023-10-26 22:41', 'her', '打電話也都很快就說要睡了'],
+      ['2023-10-26 22:47', 'me', '你是不是想太多了'],
+      ['2023-10-26 22:47', 'me', '我最近只是比較累'],
+      ['2023-10-26 22:48', 'her', '喔'],
+      ['2023-10-26 22:48', 'her', '可能吧'],
+      ['2023-10-26 22:52', 'her', '我想太多'],
+      ['2023-10-26 22:52', 'her', '晚安'],
+    ],
+  },
+  '1028': {
+    label: '10/28 情侶殼', status: '目前在線上', seen: false,
+    msgs: [
+      ['2023-10-28 22:10', 'her', {img: 'images/1028-new-cases.png', alt: '兩個一樣的新手機殼並排放著'}],
+      ['2023-10-28 22:10', 'her', '我們的情侶殼 ✌️'],
+      ['2023-10-28 22:11', 'her', '不准再換掉喔'],
+      ['2023-10-28 22:11', 'me', '不會'],
+      ['2023-10-28 22:11', 'me', '這個是你挑的', {react: '❤️'}],
+      ['2023-10-28 22:30', 'her', '你發限動了！！'],
+      ['2023-10-28 22:30', 'her', '我截圖了 😤'],
+      ['2023-10-28 22:31', 'me', '說好的'],
+      ['2023-10-28 22:31', 'her', '🥹🥹'],
+    ],
+  },
+  '1029': {
+    label: '10/29 不要想那麼遠', status: '目前在線上', seen: true,
+    msgs: [
+      ['2023-10-29 23:02', 'her', '欸 問你喔'],
+      ['2023-10-29 23:02', 'her', '你有想過我們的以後嗎'],
+      ['2023-10-29 23:08', 'me', '以後是多以後'],
+      ['2023-10-29 23:08', 'her', '就 一年後 三年後'],
+      ['2023-10-29 23:09', 'her', '你會想跟我住在一起嗎'],
+      ['2023-10-29 23:15', 'me', '才快三個月 不要想那麼遠啦'],
+      ['2023-10-29 23:15', 'her', '？'],
+      ['2023-10-29 23:16', 'her', '我只是問問'],
+      ['2023-10-29 23:17', 'her', '你連想都不想喔'],
+      ['2023-10-29 23:20', 'me', '我沒有不想'],
+      ['2023-10-29 23:20', 'me', '只是現在講這個 壓力很大'],
+      ['2023-10-29 23:21', 'her', '跟我講以後 壓力很大'],
+      ['2023-10-29 23:21', 'her', '好 我知道了'],
+      ['2023-10-29 23:28', 'me', '早點睡'],
+    ],
+  },
+  '1030': {
+    label: '10/30 密碼', status: '目前在線上', seen: true,
+    msgs: [
+      ['2023-10-30 09:15', 'me', '你昨天是不是有看我手機'],
+      ['2023-10-30 09:31', 'her', '我只是想換歌'],
+      ['2023-10-30 09:31', 'her', '然後順便看一下照片而已'],
+      ['2023-10-30 09:32', 'me', '你怎麼知道密碼'],
+      ['2023-10-30 09:32', 'her', '你密碼是我生日啊'],
+      ['2023-10-30 09:33', 'her', '我以為設我生日 就是讓我看的意思'],
+      ['2023-10-30 09:40', 'me', '不是'],
+      ['2023-10-30 09:41', 'her', '……'],
+      ['2023-10-30 09:41', 'her', '你手機裡有什麼不能讓我看的嗎'],
+      ['2023-10-30 09:45', 'me', '沒有'],
+      ['2023-10-30 09:45', 'me', '但那是我的手機'],
+      ['2023-10-30 09:46', 'her', '好'],
+      ['2023-10-30 09:46', 'her', '對不起'],
+      ['2023-10-30 21:20', 'her', '今天吃飯的時候 看到你解鎖'],
+      ['2023-10-30 21:20', 'her', '不是我生日了'],
+      ['2023-10-30 21:20', 'her', '你改密碼了喔'],
+      ['2023-10-30 21:34', 'me', '嗯'],
+    ],
+  },
+  '1031': {
+    label: '10/31 你能不能冷靜一點', status: '目前在線上', seen: false,
+    msgs: [
+      ['2023-10-31 19:10', 'her', '你到了嗎 大家都在等你'],
+      ['2023-10-31 19:24', 'me', '網站突然掛了 我可能不過去了'],
+      ['2023-10-31 19:24', 'her', '蛤？'],
+      ['2023-10-31 19:24', 'her', '你上禮拜就答應我了'],
+      ['2023-10-31 19:25', 'her', '我跟大家說你會來欸'],
+      ['2023-10-31 19:25', 'her', '小琪她們都想看你'],
+      ['2023-10-31 19:25', 'her', '你知道我有多丟臉嗎'],
+      ['2023-10-31 19:26', 'her', '網站掛了不能明天修嗎'],
+      ['2023-10-31 19:26', 'her', '為什麼每次都是網站比我重要'],
+      ['2023-10-31 19:27', 'her', '你答應我的事 為什麼都可以說取消就取消'],
+      ['2023-10-31 19:31', 'me', '你能不能冷靜一點'],
+      ['2023-10-31 19:31', 'me', '我們好好講'],
+      ['2023-10-31 19:31', 'her', '？'],
+      ['2023-10-31 19:31', 'her', '我很冷靜'],
+      ['2023-10-31 19:31', 'her', '我現在超級冷靜'],
+      ['2023-10-31 19:32', 'her', '是你一直讓我覺得我瘋了'],
+      ['2023-10-31 19:32', 'her', '好好講是什麼 你說取消 我就要說好嗎'],
+      ['2023-10-31 19:40', 'me', '網站真的掛了'],
+      ['2023-10-31 19:40', 'me', '有人一直在打我的登入頁面 一直跳錯誤'],
+      ['2023-10-31 19:41', 'her', '我聽不懂'],
+      ['2023-10-31 19:41', 'her', '你去顧你的網站吧'],
+    ],
+  },
+  '1101': {
+    label: '11/1 我只是分享', status: '目前在線上', seen: false,
+    msgs: [
+      ['2023-11-01 09:12', 'her', '昨天我講話太衝了'],
+      ['2023-11-01 09:12', 'her', '對不起', {react: '❤️'}],
+      ['2023-11-01 21:30', 'her', {img: 'images/1101-flowers.png', alt: '小琪限動：海景飯店房間桌上的一束花'}],
+      ['2023-11-01 21:30', 'her', '小琪男友帶她去墾丁 還準備了花'],
+      ['2023-11-01 21:30', 'her', '好好喔 🥹'],
+      ['2023-11-01 21:34', 'me', '嗯'],
+      ['2023-11-01 21:34', 'her', '他們才在一起半年欸 好會'],
+      ['2023-11-01 21:38', 'me', '你是在說我都沒帶你出去嗎'],
+      ['2023-11-01 21:38', 'her', '蛤？'],
+      ['2023-11-01 21:38', 'her', '沒有啊 我只是分享'],
+      ['2023-11-01 21:39', 'me', '那你為什麼要特別跟我講別人男友多好'],
+      ['2023-11-01 21:39', 'her', '因為你是我男朋友啊 我什麼都想跟你講'],
+      ['2023-11-01 21:40', 'her', '而且我又沒有說你不好'],
+      ['2023-11-01 21:42', 'me', '你說「好好喔」'],
+      ['2023-11-01 21:42', 'her', '那是說小琪好好喔 不是在說你'],
+      ['2023-11-01 21:43', 'me', '我最近真的很忙 也沒那麼多錢'],
+      ['2023-11-01 21:44', 'me', '我就是給不了那種的'],
+      ['2023-11-01 21:44', 'me', '你要那種的 就去找那種的啊'],
+      ['2023-11-01 21:45', 'her', '？'],
+      ['2023-11-01 21:45', 'her', '我又沒有要你給'],
+      ['2023-11-01 21:45', 'her', '我只是想跟你聊天而已'],
+      ['2023-11-01 21:46', 'her', '為什麼每件事你都覺得我在怪你'],
+      ['2023-11-01 21:58', 'her', '好'],
+      ['2023-11-01 21:58', 'her', '那我以後不分享了'],
+    ],
+  },
+  '1102': {
+    label: '11/2 今天一定要講清楚', status: '目前在線上', seen: true,
+    msgs: [
+      ['2023-11-02 23:30', 'her', '昨天的事 我們可以講一下嗎'],
+      ['2023-11-02 23:31', 'her', '我不想一直卡著'],
+      ['2023-11-02 23:38', 'me', '我需要一點時間'],
+      ['2023-11-02 23:38', 'me', '明天再說好嗎'],
+      ['2023-11-02 23:38', 'her', '可是我今天不講清楚 我會睡不著'],
+      ['2023-11-02 23:39', 'her', '五分鐘就好'],
+      ['2023-11-02 23:45', 'me', '我現在腦袋很亂 講出來一定又吵起來'],
+      ['2023-11-02 23:45', 'her', '那你什麼時候不亂'],
+      ['2023-11-02 23:46', 'her', '文章說的是等等回你 不是每次都明天'],
+      ['2023-11-02 23:46', 'her', '每次都明天 然後明天就當沒發生'],
+      ['2023-11-02 23:52', 'me', '明天'],
+      ['2023-11-02 23:52', 'me', '我保證'],
+      ['2023-11-02 23:53', 'her', '好'],
+    ],
+  },
+  '1103': {
+    label: '11/3 半夜連環 call', status: '5 分鐘前上線', seen: false,
+    msgs: [
+      ['2023-11-03 23:41', 'her', '你下班了嗎'],
+      ['2023-11-03 23:58', 'her', '？'],
+      ['2023-11-04 00:12', 'her', '你又在弄那個網站對不對'],
+      ['2023-11-04 00:12', 'her', '每次都這樣'],
+      ['2023-11-04 00:13', 'her', '我傳訊息你都看得到吧 只是不想回'],
+      ['2023-11-04 00:31', 'her', '算了'],
+      ['2023-11-04 00:31', 'her', '沒事'],
+      ['2023-11-04 00:47', 'her', '我只是想知道你在幹嘛而已 這樣很過分嗎'],
+      ['2023-11-04 00:48', 'her', '你知道我等你等到現在嗎'],
+      ['2023-11-04 01:03', 'her', {call: 'missed'}],
+      ['2023-11-04 01:03', 'her', {call: 'missed'}],
+      ['2023-11-04 01:04', 'her', {call: 'missed'}],
+      ['2023-11-04 01:20', 'me', '在改網站'],
+      ['2023-11-04 01:20', 'her', '改到現在？'],
+      ['2023-11-04 01:20', 'her', '你寧願對著那個網站也不要跟我講話'],
+      ['2023-11-04 01:21', 'her', '好'],
+      ['2023-11-04 01:21', 'her', '那你繼續改'],
+    ],
+  },
+  '1104': {
+    label: '11/4 反省、打勾勾', status: '目前在線上', seen: true,
+    msgs: [
+      ['2023-11-04 14:22', 'me', '昨天的事 對不起'],
+      ['2023-11-04 14:22', 'me', '我不是故意不回你'],
+      ['2023-11-04 14:25', 'her', '我知道你不是故意的'],
+      ['2023-11-04 14:25', 'her', '我也不應該一直打給你 對不起'],
+      ['2023-11-04 14:26', 'her', '可是我想跟你講一下我為什麼會那麼不高興'],
+      ['2023-11-04 14:26', 'me', '嗯 你說'],
+      ['2023-11-04 14:28', 'her', '我不是要你隨時回我'],
+      ['2023-11-04 14:28', 'her', '我是在問你問題的時候 你一句話都不回'],
+      ['2023-11-04 14:29', 'her', '我在那邊一直講 一直問 你都看得到'],
+      ['2023-11-04 14:29', 'her', '就像我在台上表演 你在台下看小丑一樣'],
+      ['2023-11-04 14:30', 'her', '那種感覺很丟臉 你懂嗎'],
+      ['2023-11-04 14:33', 'me', '我懂'],
+      ['2023-11-04 14:33', 'me', '我那時候只是不知道要回什麼'],
+      ['2023-11-04 14:34', 'me', '我怕我一回就吵更兇'],
+      ['2023-11-04 14:34', 'her', '可是你不回 我才會更兇啊'],
+      ['2023-11-04 14:35', 'her', '你就算說「我現在不想講 等等回你」都好'],
+      ['2023-11-04 14:35', 'her', '那篇文章不是也這樣說'],
+      ['2023-11-04 14:35', 'me', '好'],
+      ['2023-11-04 14:36', 'me', '對不起 我下次會改'],
+      ['2023-11-04 14:36', 'me', '不知道要回什麼的時候我會先跟你說'],
+      ['2023-11-04 14:37', 'her', '你說的喔'],
+      ['2023-11-04 14:37', 'me', '我說的'],
+      ['2023-11-04 14:38', 'her', '打勾勾 🤙'],
+      ['2023-11-04 14:38', 'me', '🤙'],
+      ['2023-11-04 14:40', 'her', '晚上要不要去吃那家拉麵'],
+      ['2023-11-04 14:40', 'me', '好啊', {react: '❤️'}],
+      ['2023-11-04 14:41', 'me', '吃完要不要來我這'],
+      ['2023-11-04 14:41', 'me', '我改網站 你看你的劇'],
+      ['2023-11-04 14:42', 'me', '不用一直講話也沒關係'],
+      ['2023-11-04 14:43', 'her', '好 😌'],
+      ['2023-11-04 14:43', 'her', '這是你的「一起待著」對吧'],
+      ['2023-11-04 14:44', 'me', '嗯'],
+    ],
+  },
+  '1105': {
+    label: '11/5 你變了', status: '1 小時前上線', seen: false,
+    msgs: [
+      ['2023-11-05 15:20', 'me', '你今天在幹嘛'],
+      ['2023-11-05 15:41', 'her', '在家'],
+      ['2023-11-05 15:42', 'me', '喔'],
+      ['2023-11-05 15:58', 'me', '你最近都不太傳東西給我了'],
+      ['2023-11-05 16:03', 'her', '有嗎'],
+      ['2023-11-05 16:03', 'me', '以前你吃什麼 看到什麼都會拍給我'],
+      ['2023-11-05 16:04', 'me', '現在都要我問你才講'],
+      ['2023-11-05 16:04', 'me', '以前那樣比較好'],
+      ['2023-11-05 16:09', 'her', '所以現在的我不好？'],
+      ['2023-11-05 16:10', 'her', '因為每次跟你分享 最後都會變成吵架'],
+      ['2023-11-05 16:10', 'her', '吵完我心情都很差'],
+      ['2023-11-05 16:11', 'her', '那乾脆不要講'],
+      ['2023-11-05 16:15', 'me', '我哪有每次'],
+      ['2023-11-05 16:20', 'me', '你以前不是這樣的'],
+      ['2023-11-05 16:20', 'me', '你變了'],
+      ['2023-11-05 16:21', 'her', '我變了？'],
+      ['2023-11-05 16:22', 'her', '你知道我為什麼變嗎'],
+      ['2023-11-05 16:31', 'me', '算了 我不想吵'],
+      ['2023-11-05 16:58', 'her', '好'],
+      ['2023-11-05 16:58', 'her', '我會變回以前那樣 你放心'],
+    ],
+  },
+  '1106': {
+    label: '11/6 她從來不會管這些', status: '目前在線上', seen: false,
+    msgs: [
+      ['2023-11-06 20:15', 'her', '你今天下班跟誰吃飯'],
+      ['2023-11-06 20:15', 'her', '我看到你限動有拍到別人的手'],
+      ['2023-11-06 20:22', 'me', '同事'],
+      ['2023-11-06 20:22', 'her', '男的女的'],
+      ['2023-11-06 20:23', 'me', '有男有女'],
+      ['2023-11-06 20:23', 'her', '那你為什麼不先跟我說'],
+      ['2023-11-06 20:24', 'her', '前天不是才說好 有事會先跟我講嗎'],
+      ['2023-11-06 20:31', 'me', '吃個飯也要報備喔'],
+      ['2023-11-06 20:31', 'her', '不是報備 是讓我知道'],
+      ['2023-11-06 20:32', 'her', '你如果先講 我就不會亂想了啊'],
+      ['2023-11-06 20:40', 'me', '我以前跟她在一起的時候'],
+      ['2023-11-06 20:40', 'me', '她從來不會管這些'],
+      ['2023-11-06 20:41', 'her', '她？'],
+      ['2023-11-06 20:41', 'her', '你現在是在拿我跟前女友比？'],
+      ['2023-11-06 20:45', 'me', '我只是說 不是每個人都會這樣'],
+      ['2023-11-06 20:46', 'her', '那你回去找她啊'],
+      ['2023-11-06 20:47', 'her', '你們分手可以分得那麼乾淨 東西說丟就丟'],
+      ['2023-11-06 20:47', 'her', '那以後我們分手 你是不是也會這樣跟下一個說'],
+      ['2023-11-06 20:48', 'her', '「我前女友以前都管很多」'],
+      ['2023-11-06 21:02', 'me', '我不是那個意思'],
+      ['2023-11-06 21:02', 'her', '那你是什麼意思'],
+      ['2023-11-06 23:52', 'her', '你又不回了'],
+    ],
+  },
+  '1107': {
+    label: '11/7 你除了說對不起之外還會說什麼', status: '1 小時前上線', seen: true,
+    msgs: [
+      ['2023-11-07 08:40', 'me', {img: 'images/1107-breakfast.png', alt: '早餐店的蛋餅和奶茶'}],
+      ['2023-11-07 08:40', 'me', '今天早餐'],
+      ['2023-11-07 08:41', 'me', '中午打給你'],
+      ['2023-11-07 22:03', 'her', '你早上傳早餐 然後就整天消失'],
+      ['2023-11-07 22:03', 'her', '中午說要打給我也沒打'],
+      ['2023-11-07 22:04', 'her', '昨天的事你也都不提'],
+      ['2023-11-07 22:31', 'her', '？'],
+      ['2023-11-07 22:58', 'me', '對不起 今天比較忙'],
+      ['2023-11-07 22:58', 'her', '忙到連一句「在忙」都沒辦法傳嗎'],
+      ['2023-11-07 22:59', 'her', '我們禮拜六才講好的'],
+      ['2023-11-07 23:07', 'me', '對不起'],
+      ['2023-11-07 23:08', 'her', '你除了說對不起之外還會說什麼'],
+      ['2023-11-07 23:08', 'her', '每次都是對不起'],
+      ['2023-11-07 23:08', 'her', '然後下次一樣'],
+      ['2023-11-07 23:15', 'me', '那你要我說什麼'],
+      ['2023-11-07 23:15', 'her', '我要知道你在想什麼'],
+      ['2023-11-07 23:16', 'her', '我要你跟我講話 不是跟我道歉'],
+      ['2023-11-07 23:31', 'me', '我不知道要說什麼'],
+      ['2023-11-07 23:31', 'me', '對不起'],
+      ['2023-11-07 23:32', 'her', '你看'],
+      ['2023-11-07 23:32', 'her', '又來了'],
+      ['2023-11-07 23:40', 'her', '算了 我去睡了'],
+      ['2023-11-07 23:40', 'her', '晚安', {react: '❤️'}],
+    ],
+  },
+  '1108': {
+    label: '11/8 我偶爾也想要一個人', status: '目前在線上', seen: false,
+    msgs: [
+      ['2023-11-08 12:10', 'me', '昨天晚上 我想了一下'],
+      ['2023-11-08 12:10', 'me', '我不是不想跟你講話'],
+      ['2023-11-08 12:11', 'her', '嗯'],
+      ['2023-11-08 12:13', 'me', '我只是有時候 會想要一個人待著'],
+      ['2023-11-08 12:13', 'me', '不是因為你 是我本來就這樣'],
+      ['2023-11-08 12:14', 'me', '就是那篇文章說的 需要一點自己的空間 充個電'],
+      ['2023-11-08 12:14', 'me', '充完才有辦法好好跟你講話'],
+      ['2023-11-08 12:14', 'me', '不然我只會一直說對不起'],
+      ['2023-11-08 12:16', 'her', '好'],
+      ['2023-11-08 12:16', 'her', '我懂 文章也有說'],
+      ['2023-11-08 12:16', 'her', '你需要空間的時候就跟我說 我不會吵你'],
+      ['2023-11-08 12:17', 'me', '謝謝你'],
+      ['2023-11-08 12:18', 'her', '那你現在需要嗎'],
+      ['2023-11-08 12:20', 'me', '現在還好'],
+      ['2023-11-08 12:20', 'her', '好'],
+      ['2023-11-08 12:21', 'her', '我明天考統計'],
+      ['2023-11-08 12:21', 'her', '我完蛋了 😭'],
+      ['2023-11-08 12:25', 'me', '你可以的'],
+      ['2023-11-09 01:37', 'her', {unsent: true}],
+      ['2023-11-09 01:52', 'her', {unsent: true}],
+      ['2023-11-09 02:05', 'her', '晚安'],
+    ],
+  },
+  '1109': {
+    label: '11/9 三個月', status: '目前在線上', seen: true, battery: 9,
+    msgs: [
+      ['2023-11-09 08:12', 'her', '三個月快樂 ❤️'],
+      ['2023-11-09 08:12', 'her', {img: 'images/1109-keychain.png', alt: '兩個咖啡杯造型的小鑰匙圈和禮物袋'}],
+      ['2023-11-09 08:13', 'her', '我買了這個 晚上拿給你'],
+      ['2023-11-09 08:13', 'her', '上個月說好換我準備的 😌'],
+      ['2023-11-09 12:05', 'her', '統計考完了'],
+      ['2023-11-09 12:05', 'her', '我覺得應該有及格 🥹'],
+      ['2023-11-09 12:30', 'her', '還在忙喔'],
+      ['2023-11-09 15:47', 'her', '你今天是不是很忙'],
+      ['2023-11-09 17:20', 'her', {call: 'missed'}],
+      ['2023-11-09 19:02', 'her', '你今天定位怎麼一整天都沒動'],
+      ['2023-11-09 19:02', 'me', '手機沒電 剛充上'],
+      ['2023-11-09 19:03', 'her', '沒電一整天？'],
+      ['2023-11-09 19:05', 'her', '你在跟誰'],
+      ['2023-11-09 19:05', 'me', '我在家'],
+      ['2023-11-09 19:05', 'me', '今天請假'],
+      ['2023-11-09 19:05', 'her', '你請假 然後一整天都不回我？'],
+      ['2023-11-09 19:06', 'her', '那你開視訊'],
+      ['2023-11-09 19:14', 'her', '你開一下就好 我看到你就安心了'],
+      ['2023-11-09 19:30', 'her', '對不起 我剛剛太激動了'],
+      ['2023-11-09 19:30', 'her', '我只是很怕你不要我'],
+      ['2023-11-09 19:31', 'her', '你可以跟我說你愛我嗎'],
+      ['2023-11-09 19:31', 'her', '今天是三個月耶'],
+      ['2023-11-09 19:40', 'me', {unsent: true}],
+      ['2023-11-09 19:44', 'me', {unsent: true}],
+      ['2023-11-09 19:52', 'her', '？'],
+      ['2023-11-09 19:52', 'her', '連這個都不能說嗎'],
+      ['2023-11-09 19:53', 'her', '你上禮拜才說 不知道要回什麼會先跟我說'],
+      ['2023-11-09 19:53', 'her', '打勾勾的耶'],
+      ['2023-11-09 20:10', 'her', '我是不是很煩'],
+      ['2023-11-09 20:10', 'her', '你說啊 你是不是覺得我很煩'],
+      ['2023-11-09 20:41', 'me', '你會不會太敏感了'],
+      ['2023-11-09 20:41', 'her', '……'],
+      ['2023-11-09 20:41', 'her', '好'],
+      ['2023-11-09 20:42', 'her', '我敏感'],
+      ['2023-11-09 20:42', 'her', '我想太多'],
+      ['2023-11-09 20:42', 'her', '我不冷靜'],
+      ['2023-11-09 20:42', 'her', '你講的都對 都是我的問題'],
+      ['2023-11-09 21:44', 'me', '我們冷靜一下好嗎'],
+      ['2023-11-09 21:44', 'her', '又是冷靜'],
+      ['2023-11-09 21:44', 'her', '你要分手就直接說'],
+      ['2023-11-09 21:45', 'her', '阿哲'],
+      ['2023-11-09 21:45', 'her', '阿哲你回我'],
+      ['2023-11-09 21:50', 'her', '你不回我我就自己去找你'],
+      ['2023-11-09 22:31', 'her', '我到你家樓下了'],
+      ['2023-11-09 22:35', 'me', '我下去'],
+    ],
+  },
+  '1112': {
+    label: '11/12 不適合（結局）', status: '目前在線上', seen: true,
+    msgs: [
+      ['2023-11-12 22:03', 'her', '我想了三天'],
+      ['2023-11-12 22:03', 'her', '那天晚上去找你 我們講了很久'],
+      ['2023-11-12 22:04', 'her', '回家之後我發現 我其實不生氣了'],
+      ['2023-11-12 22:04', 'her', '不是原諒你 是我好像沒有力氣生氣了'],
+      ['2023-11-12 22:06', 'her', '我以前會一直傳訊息 一直打給你 是因為我還覺得你會回'],
+      ['2023-11-12 22:06', 'her', '現在我不會了'],
+      ['2023-11-12 22:07', 'her', '其實你說加班的那幾天'],
+      ['2023-11-12 22:07', 'her', '我都看得到你在家'],
+      ['2023-11-12 22:08', 'her', '你也不用再一直跟我說對不起了'],
+      ['2023-11-12 22:09', 'her', '我們分開吧'],
+      ['2023-11-12 22:31', 'me', '好'],
+      ['2023-11-12 22:33', 'her', {unsent: true}],
+      ['2023-11-12 22:47', 'me', '我一直以為 不吵就是對你好'],
+      ['2023-11-12 22:48', 'me', '對不起 我真的不太會'],
+      ['2023-11-12 22:49', 'me', '我們都沒有不好'],
+      ['2023-11-12 22:49', 'me', '只是不適合'],
+      ['2023-11-12 22:52', 'her', '嗯'],
+      ['2023-11-12 22:52', 'her', '我也是這樣想'],
+      ['2023-11-12 22:54', 'her', '鑰匙圈我放在你信箱了'],
+      ['2023-11-12 22:54', 'her', '本來就是買給你的'],
+      ['2023-11-12 22:54', 'her', '我的牙刷你丟掉就好'],
+      ['2023-11-12 22:55', 'me', '我先放著'],
+      ['2023-11-12 22:57', 'her', '網站的名字 你要改就改吧'],
+      ['2023-11-12 23:10', 'me', '不改'],
+      ['2023-11-12 23:10', 'me', '那是你取的', {react: '❤️'}],
+      ['2023-11-12 23:12', 'her', '保重'],
+      ['2023-11-12 23:13', 'me', '你也是'],
+    ],
+  },
+};
+
+const HER = { name: '小芸', initial: '芸' };
+const STAMP_GAP_MIN = 10;   // 間隔超過幾分鐘就顯示時間
+const GROUP_GAP_MIN = 10;  // 同一人、中間沒有時間戳記的訊息算同一組
+
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const parse = s => new Date(s.replace(' ', 'T') + ':00');
+const isEmojiOnly = s => /^\p{Extended_Pictographic}(‍?\p{Extended_Pictographic}|️)*$/u.test(s.trim());
+
+function fmtTime(d) {
+  const h = d.getHours(), m = String(d.getMinutes()).padStart(2, '0');
+  const ap = h < 12 ? '上午' : '下午';
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `${ap}${h12}:${m}`;
+}
+function fmtStamp(d, prev) {
+  const sameDay = prev && prev.toDateString() === d.toDateString();
+  return sameDay ? fmtTime(d) : `${d.getMonth() + 1}月${d.getDate()}日 ${fmtTime(d)}`;
+}
+
+const ICON = {
+  back: '<svg class="back" viewBox="0 0 24 24" width="24" height="24"><path d="M15 4 7 12l8 8"/></svg>',
+  phone: '<svg viewBox="0 0 24 24" width="24" height="24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
+  video: '<svg viewBox="0 0 24 24" width="26" height="24"><rect x="2" y="6" width="14" height="12" rx="3"/><path d="m16 10 6-3v10l-6-3"/></svg>',
+  missed: '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
+  videoSm: '<svg viewBox="0 0 24 24" width="18" height="18"><rect x="2" y="6" width="14" height="12" rx="3"/><path d="m16 10 6-3v10l-6-3"/></svg>',
+  cam: '<svg viewBox="0 0 24 24" width="18" height="18" style="stroke:#fff"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+  mic: '<svg viewBox="0 0 24 24" width="22" height="22"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+  img: '<svg viewBox="0 0 24 24" width="22" height="22"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>',
+  sticker: '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M21 12a9 9 0 1 1-9-9h9z"/><path d="M8.5 14.5a4 4 0 0 0 7 0"/><circle cx="9" cy="10" r=".6"/><circle cx="15" cy="10" r=".6"/></svg>',
+};
+
+function renderConvo(c) {
+  const msgs = c.msgs.map(([t, who, body, opt]) => ({ t: parse(t), who, body, opt: opt || {} }));
+  let html = '';
+  let prevT = null, lastStampT = null;
+
+  msgs.forEach((m, i) => {
+    const gapPrev = prevT ? (m.t - prevT) / 60000 : Infinity;
+    if (gapPrev >= STAMP_GAP_MIN) {
+      html += `<div class="stamp">${fmtStamp(m.t, lastStampT)}</div>`;
+      lastStampT = m.t;
+    }
+    prevT = m.t;
+
+    if (m.body.unsent) {
+      html += `<div class="unsent">${m.who === 'me' ? '你' : HER.name}收回了一則訊息</div>`;
+      return;
+    }
+
+    // grouping with neighbours (same sender, close in time, no stamp/unsent between)
+    const linked = (a, b) => a && b && a.who === b.who && !a.body.unsent && !b.body.unsent
+      && (b.t - a.t) / 60000 < GROUP_GAP_MIN;
+    const prev = msgs[i - 1], next = msgs[i + 1];
+    const withPrev = linked(prev, m) && (m.t - prev.t) / 60000 < STAMP_GAP_MIN;
+    const withNext = linked(m, next) && (next.t - m.t) / 60000 < STAMP_GAP_MIN;
+    const g = withPrev && withNext ? 'g-mid' : withNext ? 'g-first' : withPrev ? 'g-last' : '';
+
+    const side = m.who === 'me' ? 'mine' : 'theirs';
+    const showAvatar = side === 'theirs' && !withNext;
+    const slot = side === 'theirs'
+      ? (showAvatar ? `<div class="avatar sm">${HER.initial}</div>` : '<div class="slot"></div>')
+      : '';
+
+    let inner;
+    if (m.body.post) {
+      const q = m.body.post;
+      inner = `<div class="post"><div class="ph">💭</div><div class="meta"><div class="who">${esc(q.who)} 的貼文</div><div class="ttl">${esc(q.title)}</div><div class="ex">${esc(q.excerpt)}</div></div></div>`;
+    } else if (m.body.img) {
+      inner = `<div class="photo"><img src="${m.body.img}" alt="" onerror="this.parentNode.classList.add('missing');this.remove()"><div class="ph-alt">📷 ${esc(m.body.alt)}</div></div>`;
+    } else if (m.body.call === 'missed') {
+      inner = `<div class="call"><div class="icon">${ICON.missed}</div><div><b>未接的語音通話</b><span>點一下即可回撥</span></div></div>`;
+    } else if (m.body.call) {
+      const icon = m.body.call === 'video' ? ICON.videoSm : ICON.missed;
+      const title = m.body.call === 'video' ? '視訊通話' : '語音通話';
+      inner = `<div class="call done"><div class="icon">${icon}</div><div><b>${title}</b><span>${esc(m.body.dur || '')}</span></div></div>`;
+    } else if (isEmojiOnly(m.body)) {
+      inner = `<div class="emoji-only">${m.body}</div>`;
+    } else {
+      const react = m.opt.react ? `<span class="react">${m.opt.react}</span>` : '';
+      inner = `<div class="bubble${react ? ' has-react' : ''}">${esc(m.body)}${react}</div>`;
+    }
+    html += `<div class="row ${side} ${g}">${slot}${inner}</div>`;
+    if (m.opt.seen) html += `<div class="seen">已查看</div>`;
+  });
+
+  const last = msgs[msgs.length - 1];
+  if (c.seen && last.who === 'me') html += `<div class="seen">已查看</div>`;
+
+  return `
+  <div class="phone">
+    <div class="status">
+      <span>${fmtTime(last.t).replace(/^上午|^下午/, '')}</span>
+      <span class="right">
+        <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#fff"/><rect x="5" y="5" width="3" height="7" rx="1" fill="#fff"/><rect x="10" y="2.5" width="3" height="9.5" rx="1" fill="#fff"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#fff" opacity=".35"/></svg>
+        <svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="#fff" opacity=".5"/><rect x="2" y="2" width="${c.battery ?? 12}" height="8" rx="1.5" fill="#fff"/><rect x="23.5" y="4" width="1.5" height="4" rx=".7" fill="#fff" opacity=".5"/></svg>
+      </span>
+    </div>
+    <div class="header">
+      ${ICON.back}
+      <div class="who">
+        <div class="avatar lg">${HER.initial}</div>
+        <div><div class="name">${HER.name}</div><div class="sub">${c.status}</div></div>
+      </div>
+      <div class="icons">${ICON.phone}${ICON.video}</div>
+    </div>
+    <div class="thread">${html}</div>
+    <div class="composer">
+      <div class="cam">${ICON.cam}</div>
+      <div class="ph">傳送訊息⋯</div>
+      <div class="tools">${ICON.mic}${ICON.img}${ICON.sticker}</div>
+    </div>
+    <div class="home-bar"><i></i></div>
+  </div>`;
+}
+
+function renderIndex() {
+  return `<div class="index"><h1>私訊模版</h1>${
+    Object.keys(CONVOS).sort().map(k => [k, CONVOS[k]]).map(([k, c]) => `<a href="?c=${k}">${k}<span>${c.label}</span></a>`).join('')
+  }</div>`;
+}
+
+function allConvo() {
+  const keys = Object.keys(CONVOS).sort();
+  const msgs = keys.flatMap(k => {
+    const c = CONVOS[k], ms = c.msgs.slice();
+    const last = ms[ms.length - 1];
+    if (c.seen && last[1] === 'me') ms[ms.length - 1] = [last[0], last[1], last[2], { ...(last[3] || {}), seen: true }];
+    return ms;
+  });
+  return { label: '完整紀錄', status: '1 小時前上線', seen: false, battery: 12, msgs };
+}
+
+const DATA = {"rows": {"0708": {"date": "7/8（六）", "desc": "⚡ 當場交換 IG，互傳 👋；晚上「謝謝你救了我的暑修報告」"}, "0712": {"date": "7/12（三）", "desc": "💬 她在飲料店打工；美式不加糖、拿鐵半糖；「你好官方喔」 📷"}, "0715": {"date": "7/15（六）", "desc": "🟣 咖啡廳坐隔壁還傳訊息；他記得半糖；「那裡是我的位子」"}, "0719": {"date": "7/19（三）", "desc": "💬📞 小琪暈船愛遲到的學長；第一次打電話 2 小時；「比較溫柔」"}, "0722": {"date": "7/22（六）", "desc": "🟣 第一次看電影，他打呼 📷"}, "0726": {"date": "7/26（三）", "desc": "💬 她講奧客，他沒回；「你在忙嗎」「沒事 我只是問問」；隔天早上他說太早睡"}, "0729": {"date": "7/29（六）", "desc": "🟣 夜市，他送她到樓下（反方向）；「那就沒完沒了啊」；她挑蔥"}, "0803": {"date": "8/3（四）", "desc": "💬 「你最近有在跟別人聊天嗎」「我不太跟人聊天」「你比較不一樣」；她截圖"}, "0808": {"date": "8/8（二）", "desc": "💬 他主動約吃飯：「明天說」"}, "0809": {"date": "8/9（三）", "desc": "⚡🟣 在一起的第一天：「晚安男朋友」「晚安 女朋友」"}, "0810": {"date": "8/10（四）", "desc": "💬 早安女朋友（阿哲主動）、泡麵不算午餐"}, "0812": {"date": "8/12（六）", "desc": "🟣📞 「我到了」→ 分開後「語音通話 4 小時 32 分」，她講到睡著 →「你睡著的聲音很好笑」"}, "0815": {"date": "8/15（二）", "desc": "⚡ 網站名字是小芸取的：角落 = 第一次見面的咖啡廳角落座位 📷"}, "0817": {"date": "8/17（四）", "desc": "💬 小琪跟愛遲到的學長在一起了，「你記得！」；首頁放她拍的咖啡廳照片"}, "0819": {"date": "8/19（六）", "desc": "🟣📞 第一次去他家：「我牙刷可以直接放你那嗎」「粉紅色那支是我的喔」"}, "0822": {"date": "8/22（二）", "desc": "⚡🟣 七夕：他差點忘記 →「便利商店的花喔 😂」📷 →「我把紀念日都設成手機提醒了」"}, "0824": {"date": "8/24（四）", "desc": "💬🟣 打工好累、「你決定」「……」「開玩笑的 我想吃咖哩」"}, "0826": {"date": "8/26（六）", "desc": "🟣📞 又聊到兩點"}, "0828": {"date": "8/28（一）", "desc": "💬 橘貓第一次出現，取名「404」：「因為我每次想摸牠 牠都找不到」📷（當晚他把網站的 404 頁換成橘貓）"}, "0830": {"date": "8/30（三）", "desc": "💬 「在想你」「你是誰 把我男友還來」；他說今天寫了「WordPress 不要用預設密碼」"}, "0903": {"date": "9/3（日）", "desc": "⚡ 他幫她叫了沒有蔥的拉麵外送：「你上次挑了二十分鐘」「十九分鐘」📷"}, "0907": {"date": "9/7（四）", "desc": "💬 「我統計超爛的」「我可以教你」"}, "0910": {"date": "9/10（日）", "desc": "💬 開學前一天：「那每週三一起吃飯」「我設提醒」"}, "0911": {"date": "9/11（一）", "desc": "💬📞 開學"}, "0912": {"date": "9/12（二）", "desc": "⚡ 「你明明在線上」→「21:05 小芸來訪 未處理」"}, "0913": {"date": "9/13（三）", "desc": "🟣 第一個週三晚餐 ✅"}, "0918": {"date": "9/18（一）", "desc": "⚡ 迎新晚歸 →「我們開位置分享好不好」「有 一路看你走回去」"}, "0921": {"date": "9/21（四）", "desc": "⚡🟣 半夜修電腦、順便備份：「這就是你的我愛你，對吧」📷"}, "0925": {"date": "9/25（一）", "desc": "💬 **第一次說謊**：「今天要加班 不能聊了」「好 辛苦了 ❤️」"}, "0927": {"date": "9/27（三）", "desc": "⚡ 阿哲感冒：「我自己可以」→ 她把粥掛在門把上 📷"}, "0929": {"date": "9/29（五）", "desc": "⚡ 中秋：她回家烤肉 📷「你中秋都一個人喔」「習慣了」「你家人呢」「不太聯絡」"}, "1003": {"date": "10/3（二）", "desc": "💬 梗圖「好像你 😂」→「哈」「最近專案很趕」"}, "1005": {"date": "10/5（四）", "desc": "⚡📞 小犬颱風假：「三、二、一、按！」「你快兩秒 😤」，最後一個沒有壓力的甜日子"}, "1007": {"date": "10/7–10/10", "desc": "🟣 國慶連假，她留在他那邊沒回家"}, "1009": {"date": "10/9（一）", "desc": "⚡🟣 兩個月：「我去拿蛋糕 等等到」📷「手機有設提醒」「下個月換我準備」"}, "1010": {"date": "10/10（二）", "desc": "💬 「我媽臉超臭」「說我連假都沒回家」"}, "1011": {"date": "10/11（三）", "desc": "⚡ 週三晚餐：她中午連傳七則（今晚要討論報告、週末要回家），他只回最後一則「哪一間的咖哩」→ 晚上他一個人到餐廳「我到了 你在哪」→「我傳了七則 你只看到咖哩 🙂」→ 她整理成 1. 2. 再傳一次 →「你以前連小琪的學長遲到幾分鐘都記得」（他沒回）"}, "1012": {"date": "10/12（四）", "desc": "⚡ 「你網站更新可以發限動，一次都沒發過我」→「好啦，下次發」"}, "1015": {"date": "10/15（日）", "desc": "⚡ 家人：阿哲幫她罵媽媽，「我可以說，你不行」"}, "1017": {"date": "10/17（二）", "desc": "⚡📞 報告被雷：她連傳 10 則「你可以打給我嗎」「拜託」→「辛苦了」「今天好忙 加油」→ 通話 12 分 →「晚安 ❤️」（熊不見了）"}, "1018": {"date": "10/18（三）", "desc": "⚡🟣 週三晚餐他修 bug 遲到：「我是要你哄我」「要怎麼哄」「好爛，但是有效」"}, "1022": {"date": "10/22（日）", "desc": "⚡ 手機殼：「昨天看到你手機殼」→ 前女友送的 → 丟了 📷 →「你真的丟喔」「我又沒叫你丟」→「我不知道要怎麼做你才會開心」（已查看，沒有回覆，不和好）"}, "1024": {"date": "10/24（二）", "desc": "⚡ 「沒事」→「喔 好」→ 一小時後她單發「？」→「我說沒事你就真的當沒事」→「你如果在乎我就會問啊」→「算了 沒事」（他沒回）"}, "1025": {"date": "10/25（三）", "desc": "⚡ 〈焦慮型 × 逃避型〉：「這個好像我們」「我們一起練習好不好」「好」「一起練習」（沒有玩笑、沒有愛心，約定很脆弱）"}, "1026": {"date": "10/26（四）", "desc": "⚡ 「你最近是不是對我比較冷淡」→「你是不是想太多了」→「我想太多」「晚安」（**他第一次沒回晚安**；23:40 他在部落格轉貼那篇文章）"}, "1027": {"date": "10/27（五）", "desc": "⚡ **她試著給空間**：跟小琪吃火鍋，收回兩則訊息，回家才報備；他追問、晚安加了 ❤️"}, "1028": {"date": "10/28（六）", "desc": "⚡🟣 一起買了情侶殼 📷，**他發了限動**：「你發限動了！！」「說好的」"}, "1029": {"date": "10/29（日）", "desc": "⚡🟣 「你有想過我們的以後嗎」→「才快三個月，不要想那麼遠啦」→「？」→「跟我講以後，壓力很大」"}, "1030": {"date": "10/30（一）", "desc": "⚡🟣 密碼是她的生日，她看了他的手機 →「但那是我的手機」→ 改密碼"}, "1031": {"date": "10/31（二）", "desc": "⚡ 萬聖節爽約，「有人一直在打我的登入頁面」→「你能不能冷靜一點」→「？」「我很冷靜」"}, "1101": {"date": "11/1（三）", "desc": "⚡ 早上她道歉，他只按 ❤️ 不打字 → 晚上小琪的限動 📷 →「我就是給不了那種的」「你要那種的 就去找那種的啊」→「？」→「那我以後不分享了」"}, "1102": {"date": "11/2（四）", "desc": "⚡ 他照文章說「我需要一點時間」→「文章說的是等等回你，不是每次都明天」→「明天，我保證」"}, "1103": {"date": "11/3（五）", "desc": "⚡ 半夜奪命連環 call：「在改網站」→「好，那你繼續改」"}, "1104": {"date": "11/4（六）", "desc": "⚡🟣 「看小丑」、打勾勾 → 吃拉麵 →「我改網站 你看你的劇 不用一直講話也沒關係」"}, "1105": {"date": "11/5（日）", "desc": "⚡ 「你最近都不太傳東西給我了」「以前那樣比較好」→「你變了」→「你知道我為什麼變嗎」→「算了 我不想吵」→ 半小時後「好」「我會變回以前那樣 你放心」"}, "1106": {"date": "11/6（一）", "desc": "⚡ 期中考週。限動裡別人的手 →「她從來不會管這些」→「她？」→「那你回去找她啊」→ 23:52「你又不回了」，之後什麼都沒有"}, "1107": {"date": "11/7（二）", "desc": "⚡ 早上傳早餐照、「中午打給你」📷 → 整天消失 →「你除了說對不起之外還會說什麼」→ 她的「晚安」，他只按 ❤️"}, "1108": {"date": "11/8（三）", "desc": "⚡ 「我只是有時候會想要一個人待著」→「好」→「我明天考統計 我完蛋了」→ 半夜她收回兩則訊息，02:05 的「晚安」沒人回"}, "1109": {"date": "11/9（四）", "desc": "⚡🟣 三個月：早上的禮物 📷 → 中午「統計考完了 我覺得應該有及格 🥹」（她說不分享之後唯一一次破戒，沒人回）→ 17:20 一通未接 → 他請特休在家、手機沒電 →「你會不會太敏感了」→「我敏感、我想太多、我不冷靜」→「我自己去找你」→ 22:31「我到你家樓下了」22:35「我下去」"}, "1110": {"date": "11/10（五）", "desc": "💬 「到家了」「嗯 早點睡」"}, "1112": {"date": "11/12（日）", "desc": "⚡ 和平分手：「我都看得到你在家」「我們都沒有不好，只是不適合」「我的牙刷你丟掉就好」「我先放著」「不改，那是你取的」→ 他的「你也是」下面是「已查看」：**整串第一次換她讀了不回**"}}, "drafts": [{"title": "（無標題）", "untitled": true, "time": "2023/11/12 23:30", "body": ["「我們都沒有不好」", "「只是不適合」", "她說牙刷丟掉就好", "還沒丟"]}, {"title": "（無標題）", "untitled": true, "time": "2023/11/09 23:40", "body": ["我不知道我要說什麼"]}, {"title": "（無標題）", "untitled": true, "time": "2023/11/06 23:48", "body": ["「那你回去找她啊」", "不該提她", "對不起 打了三次 刪了三次"]}, {"title": "備份的重要性", "untitled": false, "time": "2023/11/05 23:15", "body": ["定期備份，不要等到東西不見才後悔。", "「我會變回以前那樣 你放心」", "她以前什麼都拍給我 拉麵 404 小琪的八卦", "現在手機很安靜"]}, {"title": "WordPress 登入頁防暴力破解", "untitled": false, "time": "2023/11/01 23:20", "body": ["10/31 有人一直在打 wp-login.php。基本做法是限制登入次數、", "「你要那種的 就去找那種的啊」", "我打的", "算了"]}, {"title": "密碼不要用生日", "untitled": false, "time": "2023/10/30 23:05", "body": ["密碼不要用生日、電話這種別人猜得到的東西。", "「我以為設我生日 就是讓我看的意思」", "我用她生日是因為每天解鎖都會想到她", "改了。新的她猜不到"]}, {"title": "如何安全地移除舊外掛", "untitled": false, "time": "2023/10/22 23:30", "body": ["不用的外掛要停用並刪除，留著就是風險。很多人覺得「還能用」就一直放著，", "「你真的丟喔」", "「我又沒叫你丟」", "丟了"]}, {"title": "Debug 的時候記得看時間", "untitled": false, "time": "2023/10/18 23:50", "body": ["修 bug 很容易忘記時間。建議設鬧鐘、", "「我是要你哄我」", "要怎麼哄", "甜點有效 記下來"]}, {"title": "WordPress 使用者角色與權限", "untitled": false, "time": "2023/10/15 23:10", "body": ["WordPress 預設有五種角色：管理員、編輯、作者、投稿者、訂閱者。權限給錯就會出事。", "「我可以說 你不行」", "我以為我是編輯 結果是訂閱者"]}, {"title": "效能調校：關掉不必要的連線", "untitled": false, "time": "2023/09/25 20:20", "body": ["伺服器同時開太多連線會被拖垮，不必要的連線要關掉。", "今天跟她說要加班", "不是不想跟她講話", "只是今天沒電了"]}], "log": "2023-08-15 20:31  deploy    角落 初版上線                    note: 名字是她取的\n2023-08-17 22:05  deploy    首頁換上咖啡廳的照片\n2023-08-28 22:10  deploy    更新 404 頁面                      note: 牠叫 404\n2023-08-30 20:48  deploy    新增文章：WordPress 不要用預設密碼\n2023-09-12 21:27  note      21:05 小芸來訪 未處理\n2023-09-25 20:14  deploy    調整版面\n2023-10-03 21:05  deploy    更新外掛 corner-backup\n2023-10-17 21:20  deploy    修正備份排程\n2023-10-26 23:40  deploy    新增文章：〈轉貼〉焦慮型 × 逃避型\n2023-10-31 19:38  incident  wp-login.php 大量登入失敗          狀態：未處理\n2023-11-03 01:20  deploy    修正登入頁錯誤訊息\n2023-11-12 23:58  deploy    最後一次部署                       message: 謝謝你取的名字\n2023-11-26 03:14  incident  admin 登入成功（來源不明）\n2023-11-26 03:15  incident  網站內容被清空"};
+document.getElementById('drafts').innerHTML = DATA.drafts.map(d => `<article class="draft">
+  <div class="kind"><span>草稿 · 未發佈</span><span>${esc(d.time)}</span></div>
+  <h3 class="${d.untitled ? 'untitled' : ''}">${d.untitled ? '（無標題）' : '〈' + esc(d.title) + '〉'}</h3>
+  <div class="body">${d.body.map(l => `<p class="${/^「/.test(l) ? 'quote' : ''}">${esc(l)}</p>`).join('')}</div>
+</article>`).join('');
+const keys = Object.keys(CONVOS).sort();
+const media = [];
+keys.forEach(k => CONVOS[k].msgs.forEach(([t, who, b]) => { if (b && b.img) media.push({ t, file: b.img.split('/').pop(), alt: b.alt }); }));
+document.getElementById('media').innerHTML = media.map(m => `<figure class="tile"><div class="ph">${esc(m.alt)}</div><figcaption><span>${esc(m.file)}</span><span>${m.t.slice(0, 10)}</span></figcaption></figure>`).join('');
+const all = allConvo();
+const thread = document.getElementById('thread');
+thread.innerHTML = renderConvo(all);
+thread.querySelectorAll('.stamp').forEach(el => {
+  const m = el.textContent.match(/^(\d+)月(\d+)日/);
+  if (m) el.id = 'd' + m[1].padStart(2, '0') + m[2].padStart(2, '0');
+});
+document.getElementById('jump').innerHTML = keys.map(k => {
+  const r = DATA.rows[k] || {};
+  const d = `${+k.slice(0, 2)}/${+k.slice(2)}`;
+  const kind = /⚡/.test(r.desc || '') ? 'ev' : /🟣/.test(r.desc || '') ? 'meet' : 'daily';
+  return `<a class="chip ${kind}" href="#d${k}" data-k="d${k}" title="${esc((r.desc || '').replace(/[⚡🟣💬📷📞]/gu, '').trim())}">${d}</a>`;
+}).join('');
+document.getElementById('jump').addEventListener('click', e => {
+  const a = e.target.closest('a[data-k]'); if (!a) return;
+  const el = document.getElementById(a.dataset.k); if (!el) return;
+  e.preventDefault();
+  const box = thread.querySelector('.thread');
+  box.scrollTo({ top: el.offsetTop - box.offsetTop - 8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  thread.scrollIntoView({ block: 'nearest' });
+});
+document.getElementById('log').textContent = DATA.log;
+</script>
+
+</body>
+</html>

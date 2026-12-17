@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>阿哲和小芸的私訊</title>
+<style>
+  :root {
+    --bg: #000;
+    --line: #262626;
+    --text: #f5f5f5;
+    --muted: #a8a8a8;
+    --theirs: #262626;
+    --mine-a: #a033ff;
+    --mine-b: #5b51d8;
+    --mine-c: #3a7bfd;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); }
+  body {
+    color: var(--text);
+    font-family: -apple-system, "SF Pro Text", "Noto Sans CJK TC", "Noto Sans TC", "PingFang TC", sans-serif;
+    font-size: 15px;
+    line-height: 1.35;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .phone { width: min(390px, 100%); margin: 0 auto; background: var(--bg); }
+
+  /* ---- status bar ---- */
+  .status {
+    display: flex; justify-content: space-between; align-items: center;
+    height: 44px; padding: 0 26px 0 32px;
+    font-weight: 600; font-size: 16px;
+  }
+  .status .right { display: flex; gap: 6px; align-items: center; }
+
+  /* ---- header ---- */
+  .header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 6px 14px 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .header .back { width: 24px; height: 24px; flex: none; }
+  .header .who { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; }
+  .header .name { font-weight: 600; font-size: 16px; }
+  .header .sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
+  .header a, .reader a { color: #d3ceff; text-decoration: none; font-size: 14px; padding: 6px 0; }
+  .header a:hover, .reader a:hover { text-decoration: underline; }
+  .header svg { stroke: var(--text); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  .avatar {
+    flex: none; border-radius: 50%;
+    display: grid; place-items: center;
+    background: linear-gradient(135deg, #f9a8d4, #c084fc 55%, #818cf8);
+    color: #fff; font-weight: 700;
+  }
+  .avatar.lg { width: 34px; height: 34px; font-size: 15px; }
+  .avatar.sm { width: 28px; height: 28px; font-size: 12px; }
+
+  /* ---- thread ---- */
+  .thread { padding: 8px 14px 14px; }
+
+  .stamp {
+    text-align: center; color: var(--muted);
+    font-size: 12px; font-weight: 500;
+    margin: 18px 0 10px;
+  }
+
+  .row { display: flex; align-items: flex-end; gap: 8px; margin-top: 2px; }
+  .row.mine { justify-content: flex-end; }
+  .row .slot { width: 28px; flex: none; }
+
+  .bubble {
+    max-width: 252px;
+    padding: 8px 13px;
+    border-radius: 22px;
+    word-break: break-word;
+    position: relative;
+  }
+  .theirs .bubble { background: var(--theirs); }
+  .mine .bubble {
+    background: linear-gradient(180deg, var(--mine-a), var(--mine-b) 55%, var(--mine-c));
+    background-attachment: fixed;
+  }
+  /* grouped corners */
+  .theirs.g-mid .bubble, .theirs.g-first .bubble { border-bottom-left-radius: 5px; }
+  .theirs.g-mid .bubble, .theirs.g-last .bubble { border-top-left-radius: 5px; }
+  .mine.g-mid .bubble, .mine.g-first .bubble { border-bottom-right-radius: 5px; }
+  .mine.g-mid .bubble, .mine.g-last .bubble { border-top-right-radius: 5px; }
+
+  .emoji-only { font-size: 38px; line-height: 1.1; padding: 2px 4px; }
+
+  .has-react { margin-bottom: 14px; }
+  .react {
+    position: absolute; bottom: -15px;
+    background: #262626; border: 2px solid var(--bg);
+    border-radius: 12px; padding: 1px 5px;
+    font-size: 12px; line-height: 16px;
+  }
+  .mine .react { right: 6px; }
+  .theirs .react { left: 6px; }
+
+  .call {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--theirs); border-radius: 18px;
+    padding: 10px 16px 10px 10px;
+  }
+  .call .icon {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: #3a3a3a; display: grid; place-items: center;
+  }
+  .call.done .icon svg { stroke: var(--text); }
+  .call .icon svg { stroke: #ff5a5f; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .call b { display: block; font-weight: 600; font-size: 14px; }
+  .call span { font-size: 12px; color: var(--muted); }
+
+  .photo {
+    width: 220px; border-radius: 18px; overflow: hidden; background: #1a1a1a;
+  }
+  .photo img { display: block; width: 100%; }
+  .photo .ph-alt { display: none; }
+  .photo.missing {
+    min-height: 170px; padding: 16px;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    border: 1.5px dashed #4a4a4a; background: #121212;
+  }
+  .photo.missing .ph-alt { display: block; color: var(--muted); font-size: 13px; line-height: 1.5; }
+
+  .post {
+    width: 240px; border-radius: 18px; overflow: hidden;
+    background: #262626; border: 1px solid #333;
+  }
+  .post .ph { height: 120px; background: linear-gradient(135deg, #3b2f5c, #1f3a5a); display: grid; place-items: center; font-size: 34px; }
+  .post .meta { padding: 10px 12px 12px; }
+  .post .who { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .post .ttl { font-weight: 600; font-size: 14px; line-height: 1.4; }
+  .post .ex { font-size: 12.5px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+
+  .unsent {
+    text-align: center; color: var(--muted);
+    font-size: 12.5px; margin: 10px 0;
+  }
+
+  .seen { text-align: right; color: var(--muted); font-size: 12px; margin: 4px 2px 0; }
+
+  .reader {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 16px; border-top: 1px solid var(--line);
+  }
+  .reader span { color: var(--muted); font-size: 13px; }
+  .photo { display: block; }
+  .photo img { aspect-ratio: 3/4; object-fit: cover; }
+  .index .all { color: #d3ceff; }
+
+  .home-bar { height: 30px; display: grid; place-items: center; }
+  .home-bar i { width: 134px; height: 5px; border-radius: 3px; background: #fff; opacity: .9; }
+
+  /* ---- index ---- */
+  .index { width: min(390px, 100%); margin: 0 auto; padding: 24px 16px; }
+  .index h1 { font-size: 18px; }
+  .index a { display: block; color: var(--text); padding: 12px 0; border-bottom: 1px solid var(--line); text-decoration: none; }
+  .index a span { color: var(--muted); font-size: 13px; margin-left: 6px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script src="../../internal/story/messages.js"></script>
+<script>
+for (const c of Object.values(CONVOS)) {
+  c.status = '備份預覽';
+  c.msgs = c.messages.map(({ at, from, text, react, seen, ...body }) => {
+    if (body.img) body.img = '../../internal/webassets/photos/' + body.img;
+    return [at, from, text || body, { react, seen }];
+  });
+}
+
+const HER = { name: '小芸', initial: '芸' };
+const STAMP_GAP_MIN = 10;
+const GROUP_GAP_MIN = 10;
+
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const parse = s => new Date(s.replace(' ', 'T') + ':00');
+const isEmojiOnly = s => /^\p{Extended_Pictographic}(‍?\p{Extended_Pictographic}|️)*$/u.test(s.trim());
+
+function fmtTime(d) {
+  const h = d.getHours(), m = String(d.getMinutes()).padStart(2, '0');
+  const ap = h < 12 ? '上午' : '下午';
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `${ap}${h12}:${m}`;
+}
+function fmtStamp(d, prev) {
+  const sameDay = prev && prev.toDateString() === d.toDateString();
+  return sameDay ? fmtTime(d) : `${d.getMonth() + 1}月${d.getDate()}日 ${fmtTime(d)}`;
+}
+
+const ICON = {
+  back: '<svg class="back" viewBox="0 0 24 24" width="24" height="24"><path d="M15 4 7 12l8 8"/></svg>',
+  missed: '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
+  videoSm: '<svg viewBox="0 0 24 24" width="18" height="18"><rect x="2" y="6" width="14" height="12" rx="3"/><path d="m16 10 6-3v10l-6-3"/></svg>',
+};
+
+function renderConvo(c) {
+  const msgs = c.msgs.map(([t, who, body, opt]) => ({ t: parse(t), who, body, opt: opt || {} }));
+  let html = '';
+  let prevT = null, lastStampT = null;
+
+  msgs.forEach((m, i) => {
+    const gapPrev = prevT ? (m.t - prevT) / 60000 : Infinity;
+    if (gapPrev >= STAMP_GAP_MIN || prevT.toDateString() !== m.t.toDateString()) {
+      html += `<div class="stamp">${fmtStamp(m.t, lastStampT)}</div>`;
+      lastStampT = m.t;
+    }
+    prevT = m.t;
+
+    if (m.body.unsent) {
+      html += `<div class="unsent">${m.who === 'me' ? '你' : HER.name}收回了一則訊息</div>`;
+      return;
+    }
+
+    // grouping with neighbours (same sender, close in time, no stamp/unsent between)
+    const linked = (a, b) => a && b && a.who === b.who && !a.body.unsent && !b.body.unsent && !a.opt.seen
+      && a.t.toDateString() === b.t.toDateString()
+      && (b.t - a.t) / 60000 < GROUP_GAP_MIN;
+    const prev = msgs[i - 1], next = msgs[i + 1];
+    const withPrev = linked(prev, m) && (m.t - prev.t) / 60000 < STAMP_GAP_MIN;
+    const withNext = linked(m, next) && (next.t - m.t) / 60000 < STAMP_GAP_MIN;
+    const g = withPrev && withNext ? 'g-mid' : withNext ? 'g-first' : withPrev ? 'g-last' : '';
+
+    const side = m.who === 'me' ? 'mine' : 'theirs';
+    const showAvatar = side === 'theirs' && !withNext;
+    const slot = side === 'theirs'
+      ? (showAvatar ? `<div class="avatar sm">${HER.initial}</div>` : '<div class="slot"></div>')
+      : '';
+
+    let inner;
+    if (m.body.post) {
+      const q = m.body.post;
+      inner = `<div class="post"><div class="ph">💭</div><div class="meta"><div class="who">${esc(q.who)} 的貼文</div><div class="ttl">${esc(q.title)}</div><div class="ex">${esc(q.excerpt)}</div></div></div>`;
+    } else if (m.body.img) {
+      inner = `<a class="photo" href="${esc(m.body.img)}"><img src="${esc(m.body.img)}" alt="${esc(m.body.alt)}" onerror="this.parentNode.classList.add('missing');this.remove()"><div class="ph-alt">📷 ${esc(m.body.alt)}</div></a>`;
+    } else if (m.body.call === 'missed') {
+      inner = `<div class="call"><div class="icon">${ICON.missed}</div><div><b>未接的語音通話</b><span>未接來電</span></div></div>`;
+    } else if (m.body.call) {
+      const icon = m.body.call === 'video' ? ICON.videoSm : ICON.missed;
+      const title = m.body.call === 'video' ? '視訊通話' : '語音通話';
+      inner = `<div class="call done"><div class="icon">${icon}</div><div><b>${title}</b><span>${esc(m.body.dur || '')}</span></div></div>`;
+    } else if (isEmojiOnly(m.body)) {
+      inner = `<div class="emoji-only">${m.body}</div>`;
+    } else {
+      const react = m.opt.react ? `<span class="react">${m.opt.react}</span>` : '';
+      inner = `<div class="bubble${react ? ' has-react' : ''}">${esc(m.body)}${react}</div>`;
+    }
+    html += `<div class="row ${side} ${g}">${slot}${inner}</div>`;
+    if (m.opt.seen) html += `<div class="seen">已查看</div>`;
+  });
+
+  const last = msgs[msgs.length - 1];
+  const pos = keys.indexOf(key);
+  const prev = pos > 0 ? `<a href="?c=${keys[pos - 1]}">上一段</a>` : '<a href="#top">回到開頭</a>';
+  const next = pos >= 0 && pos + 1 < keys.length ? `<a href="?c=${keys[pos + 1]}">下一段</a>` : '<a href="?">回到目錄</a>';
+
+  return `
+  <div class="phone" id="top">
+    <div class="status">
+      <span>${fmtTime(last.t).replace(/^上午|^下午/, '')}</span>
+      <span class="right">
+        <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#fff"/><rect x="5" y="5" width="3" height="7" rx="1" fill="#fff"/><rect x="10" y="2.5" width="3" height="9.5" rx="1" fill="#fff"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#fff" opacity=".35"/></svg>
+        <svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="#fff" opacity=".5"/><rect x="2" y="2" width="${c.battery ?? 12}" height="8" rx="1.5" fill="#fff"/><rect x="23.5" y="4" width="1.5" height="4" rx=".7" fill="#fff" opacity=".5"/></svg>
+      </span>
+    </div>
+    <div class="header">
+      <a href="?" aria-label="回到對話目錄">${ICON.back}</a>
+      <div class="who">
+        <div class="avatar lg">${HER.initial}</div>
+        <div><div class="name">${HER.name}</div><div class="sub">${c.status}</div></div>
+      </div>
+      ${key === 'all' ? '<a href="#end">最後一則</a>' : '<a href="?c=all">完整對話</a>'}
+    </div>
+    <div class="thread">${html}</div>
+    <nav class="reader" id="end">${prev}<span>唯讀備份</span>${next}</nav>
+    <div class="home-bar"><i></i></div>
+  </div>`;
+}
+
+const keys = Object.keys(CONVOS).sort();
+function renderIndex() {
+  return `<div class="index"><h1>阿哲和小芸的私訊</h1>
+    <a class="all" href="?c=all">完整對話<span>7 月 8 日到 11 月 12 日</span></a>${
+    keys.map(k => `<a class="section" href="?c=${k}">${esc(CONVOS[k].label)}<span>${CONVOS[k].messages.length} 則</span></a>`).join('')
+  }</div>`;
+}
+
+function allConvo() {
+  const msgs = keys.flatMap(k => CONVOS[k].msgs);
+  return { label: '完整紀錄', status: '備份預覽', battery: 12, msgs };
+}
+const key = new URLSearchParams(location.search).get('c');
+if (key === 'all') CONVOS.all = allConvo();
+document.getElementById('app').innerHTML = CONVOS[key] ? renderConvo(CONVOS[key]) : renderIndex();
+if (CONVOS[key]) document.title = `${HER.name} · ${CONVOS[key].label}`;
+</script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+{{define "blogOpen"}}{{template "head" .}}
+<link rel="stylesheet" href="/assets/blog.css">
+</head><body class="blog">
+<nav class="reader-bar" aria-label="遊戲">
+  {{template "home"}}
+  <span class="reader-mode">{{if .Restored}}首頁已還原{{else}}備份預覽 · 2023/11/12{{end}}</span>
+  {{template "progress-link" .}}
+</nav>
+<div class="blog-wrap">
+  <header class="blog-head">
+    <a class="blog-title" href="/site/">角落</a>
+    <nav aria-label="部落格">
+      <a href="/site/">文章</a>
+      <a href="/site/post/about">關於</a>
+      {{if .Admin}}<a href="/wp-admin/">控制台</a>{{else}}<a href="/wp-login.php">登入</a>{{end}}
+    </nav>
+  </header>
+{{end}}
+{{define "blogClose"}}
+  <footer class="blog-foot"><span>角落 &nbsp; / &nbsp; 阿哲 &nbsp; · &nbsp; 2023</span><a href="/wp-admin/">{{if .Admin}}回控制台{{else}}管理員登入{{end}}</a></footer>
+</div>{{template "footer"}}{{end}}
+{{define "site"}}{{template "blogOpen" .}}
+<main>
+  <section class="blog-hero">
+    <img alt="咖啡廳靠窗的座位，桌上放著拿鐵和美式" src="/photos/0815-cafe-corner.webp" fetchpriority="high">
+    <div><h1>阿哲的 WordPress 筆記</h1><span>用這張啦.jpg</span></div>
+  </section>
+  <div class="blog-content">
+    <div class="article-list">
+      <h2 id="results-title" aria-live="polite">最近的文章</h2>
+      {{range .Posts}}
+      <article class="entry" data-category="{{.Category}}">
+        <p class="byline"><time>{{.Date}}</time><span>{{.Category}}</span></p>
+        <h3><a href="/site/post/{{.Slug}}">{{.Title}}</a></h3>
+        <p class="excerpt">{{.Excerpt}}</p>
+        <template>{{.Body}}{{range .Comments}}<p>{{.Author}}　{{.Body}}</p>{{end}}</template>
+      </article>
+      {{end}}
+      <p class="no-match" hidden>找不到這篇文章。可以換個關鍵字，或清空搜尋欄看全部文章。</p>
+    </div>
+    <aside class="sidebar">
+      <label class="search">{{template "icon" "search"}}<input type="search" id="post-search" placeholder="搜尋文章和留言" aria-label="搜尋文章和留言"></label>
+      <nav aria-label="站長筆記">
+        <h2>架站筆記</h2>
+        <a href="/site/post/change-default-password">WordPress 不要用預設密碼</a>
+        <a href="/site/post/backup-plugin-paths">Corner Backup 的「上一層」會回到哪裡？</a>
+        <a href="/site/post/backups-are-attack-surface">我把備份搬到哪裡去了？</a>
+        <a href="/site/post/deploy-keys">我怎麼把部署金鑰也備份進去了</a>
+      </nav>
+      <a href="/site/404" class="cat-link"><img src="/photos/0828-cat.webp" alt="趴在機車旁的橘貓" loading="lazy"><span>這隻貓平常都睡在巷口。</span></a>
+    </aside>
+  </div>
+</main>
+{{template "blogClose" .}}{{end}}
+{{define "post"}}{{template "blogOpen" .}}
+<main class="reading">
+  {{with .Post}}
+  <article>
+    <p class="byline"><time>{{.Date}}</time><span>{{.Category}}</span>阿哲</p>
+    <h1>{{.Title}}</h1>
+    <div class="prose">{{.Body}}</div>
+  </article>
+  {{if .Comments}}
+  <section class="comments">
+    <h2>留言（{{len .Comments}}）</h2>
+    {{range .Comments}}
+    <div class="comment"><strong>{{.Author}}</strong> <time>{{.Date}}</time><p>{{.Body}}</p></div>
+    {{end}}
+  </section>
+  {{end}}
+  {{end}}
+  <div class="post-nav"><a href="/site/">{{template "icon" "left"}} 全部文章</a>
+  {{if and .Admin (eq .Completed 1)}}<a href="/wp-admin/options-general.php?page=corner-backup">回到外掛 {{template "icon" "right"}}</a>{{end}}
+  {{if .HasArchive}}<a href="/internal">回到私訊 {{template "icon" "right"}}</a>{{else if and .Admin (eq .Completed 2)}}<a href="/wp-admin/upload.php">回到媒體庫 {{template "icon" "right"}}</a>{{end}}
+  </div>
+</main>
+{{template "blogClose" .}}{{end}}
+{{define "notfound"}}{{template "blogOpen" .}}
+<main class="missing">
+  <img src="/photos/0828-cat.webp" alt="巷口趴著的胖橘貓">
+  <div><h1>404</h1><p>你要找的網頁不在這裡。<br>這隻貓叫 404，每次想摸牠的時候，牠就不知道跑哪去了。</p>
+  <a href="/site/">{{template "icon" "left"}} 回到角落</a></div>
+</main>{{template "blogClose" .}}{{end}}

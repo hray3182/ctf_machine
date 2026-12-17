@@ -1,0 +1,115 @@
+{{define "plugin"}}{{template "adminOpen" .}}
+<h1>Corner Backup <small>0.3</small></h1>
+{{if lt .Completed 1}}
+<p class="notice">請先到<a href="/wp-admin/">控制台</a>驗證第一段 Flag，才能讀取備份。</p>
+{{else}}
+<div class="backup-layout">
+  <div>
+    <section class="card browser">
+      <h2>備份瀏覽器 <span>2023/11/12　23:59</span></h2>
+      <header class="browser-path">
+        {{if .Folder.Parent}}<a class="button" href="?page=corner-backup&amp;folder={{.Folder.Parent}}">{{template "icon" "up"}} 上一層</a>{{else}}<span class="muted">最上層</span>{{end}}
+        <span>{{template "icon" "folder"}} <code>{{.Folder.Name}}</code></span>
+      </header>
+      {{range .Folder.Items}}
+      <a class="item {{if eq $.FileName .Name}}chosen{{end}}" href="?page=corner-backup&amp;folder={{if .Folder}}{{.ID}}{{else}}{{$.FolderID}}&amp;item={{.ID}}#file-view{{end}}">
+        {{if .Folder}}{{template "icon" "folder"}}{{else}}{{template "icon" "file"}}{{end}}
+        <code>{{.Name}}</code><span>{{.Note}}</span>{{template "icon" "forward"}}
+      </a>
+      {{end}}
+    </section>
+    {{if .FileName}}
+    <section class="card" id="file-view">
+      <h2>{{.FileName}} <a href="?page=corner-backup&amp;folder={{.FolderID}}" aria-label="關閉檔案">{{template "icon" "close"}}</a></h2>
+      <div class="inside">
+        {{if .Flag2}}
+        <p>備份時間　2023/11/12 23:59</p>
+        <p>這份設定檔記錄了 17 張相片和一份手機備份的存放位置。</p>
+        <code class="flag">{{.Flag2}}</code>
+        <button class="button button-primary" data-verify-flag="{{.Flag2}}" data-num="2">驗證第二段 Flag</button>
+        <span class="verify-result" role="status"></span>
+        <div class="next" data-unlock="2" {{if lt .Completed 2}}hidden{{end}}>
+          <a class="button" href="/wp-admin/upload.php">打開媒體庫 {{template "icon" "right"}}</a>
+          {{template "pass" .}}
+          <a href="/internal">開啟還原工具</a>
+        </div>
+        {{else}}<p class="draft-text">{{.FileText}}</p>{{end}}
+      </div>
+    </section>
+    {{end}}
+  </div>
+  <aside class="card">
+    <h2>備份紀錄</h2>
+    <div class="inside">
+      <p>整站的壓縮檔已經損毀。你還可以用當晚另外存下的設定檔找回相片。</p>
+      <a href="/wp-admin/upload.php">查看媒體庫的搬移紀錄 {{template "icon" "right"}}</a>
+      <details class="tips"><summary>站長筆記</summary>
+        <p><a href="/site/post/backup-plugin-paths">Corner Backup 的「上一層」會回到哪裡？</a></p>
+        <a href="/site/post/backups-are-attack-surface">我把備份搬到哪裡去了？</a>
+      </details>
+    </div>
+  </aside>
+</div>
+{{end}}
+{{template "adminClose"}}{{end}}
+
+{{define "uploads"}}{{template "adminOpen" .}}
+<h1>媒體庫 <small>{{len .Photos}} 張相片</small></h1>
+{{if .Photos}}
+<div class="notice album-next">
+  {{if .HasArchive}}<span>手機備份已還原。打開相片後，可以回去看當時的私訊。</span><a class="button" href="/internal">回到私訊 {{template "icon" "right"}}</a>
+  {{else}}<span>相片已經還原了。你可以從備份明細複製部署金鑰，再用還原工具讀取阿哲的手機備份。</span>
+  <button class="button button-primary" data-dialog="manifest">備份明細 {{template "icon" "right"}}</button>{{end}}
+</div>
+<div class="album">
+  {{range .Photos}}<button type="button" class="photo" data-photo data-index="{{.Index}}" data-time="{{.At}}" aria-label="查看 {{.Date}} 的相片，{{.Alt}}">
+    <img src="/photos/{{.Img}}" alt="{{.Alt}}" width="300" height="400" loading="lazy">
+    <time>{{.Date}}</time>
+  </button>{{end}}
+</div>
+{{template "lightbox"}}
+<dialog id="manifest" aria-labelledby="manifest-title">
+  {{template "close"}}
+  <h2 id="manifest-title">備份明細</h2>
+  <p>wp-config.php.bak　·　11/12 23:59</p>
+  {{template "pass" .}}
+  <p role="status" id="copy-result"></p>
+  <a href="/internal" class="button button-primary">開啟還原工具 {{template "icon" "right"}}</a>
+</dialog>
+<script defer src="/assets/photos.js"></script>
+{{else}}
+<div class="notice warning">媒體庫目前沒有相片。{{if eq .Completed 0}}請先到<a href="/wp-admin/">控制台</a>驗證第一段 Flag。{{else}}<a href="/wp-admin/options-general.php?page=corner-backup">回到 Corner Backup 尋找備份</a>{{end}}</div>
+<section class="card">
+  <h2>搬移紀錄 <span>Corner Backup · 2023/11/12</span></h2>
+  <div class="inside">
+    <p><time>23:58</time>　<code>corner-2023-11-12.zip</code>　壓縮檔已經損毀，大小為 0 B。</p>
+    <p><time>23:59</time>　<code>wp-config.php.bak</code>　已搬到網站根目錄 <code>public</code> 的上一層。</p>
+    <p class="hint">阿哲，10/20　<a href="/site/post/backups-are-attack-surface">我把備份搬到哪裡去了？</a></p>
+  </div>
+</section>
+{{end}}
+{{template "adminClose"}}{{end}}
+
+{{define "restore"}}{{template "head" .}}<link rel="stylesheet" href="/assets/admin.css">
+</head><body class="wp-admin restore">
+<header id="wpadminbar"><div><a href="/internal">{{template "icon" "left"}} 還原預覽</a><a href="/">案情板</a></div><div>角落　·　3 / 3</div></header>
+<main class="wrap">
+  <h1>還原首頁</h1>
+  <section class="card">
+    <h2>站台名稱　角落</h2>
+    <div class="inside">
+      <p>網站還原後，讀者可以看到阿哲發表過的 {{len .Posts}} 篇文章。那 {{len .Drafts}} 篇草稿和手機備份仍然只會留在後台。</p>
+      <form id="restore-form">
+        <fieldset><legend>阿哲在 8 月 17 日把哪張照片放上了首頁？</legend>
+          <div class="choices">
+            {{range .Photos}}
+            <label><input type="radio" name="photo" value="{{.Img}}" required><img width="300" height="400" src="/photos/{{.Img}}" alt="{{.Alt}}"><span>{{.Date}}</span></label>
+            {{end}}
+          </div>
+        </fieldset>
+        <p role="status" id="restore-msg"></p>
+        <div class="actions"><button class="button button-primary" type="submit">套用照片並還原首頁</button><a href="/internal#day-0817">看 8 月 17 日的私訊</a></div>
+      </form>
+    </div>
+  </section>
+</main>{{template "footer"}}{{end}}

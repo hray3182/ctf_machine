@@ -1,0 +1,117 @@
+{{define "archiveTop"}}
+<header class="archive-top">
+  {{template "brand"}}
+  <nav>{{if .HasArchive}}<a href="/wp-admin/edit.php">{{template "icon" "write"}} 草稿</a>{{end}}<a href="/wp-admin/upload.php">{{template "icon" "image"}} 媒體庫</a><a href="/">{{template "icon" "left"}} 案情板</a></nav>
+</header>
+{{end}}
+{{define "internal"}}{{template "head" .}}
+<link rel="stylesheet" href="/assets/archive.css"></head>
+<body class="internal-body">
+{{template "archiveTop" .}}
+<main class="unlock">
+  <div class="overline"><i></i> CORNER BACKUP &nbsp; 0.3</div>
+  <h1>還原工具</h1>
+  {{if lt .Completed 2}}<p>請先到後台還原媒體庫，再從備份明細複製部署金鑰。</p><a class="primary" href="/wp-admin/">回控制台 {{template "icon" "right"}}</a>
+  {{else}}
+  <p>阿哲的手機備份　·　2023/11/12 23:59</p>
+  <form method="post" action="/internal">
+    <label for="token">部署金鑰</label>
+    <input id="token" name="token" autocomplete="off" autocapitalize="off" required spellcheck="false" placeholder="貼上備份明細裡的金鑰">
+    {{if .Error}}<p class="error" role="alert">{{.Error}}</p>{{end}}
+    <div class="actions"><button type="submit" class="primary">開啟還原預覽 {{template "icon" "right"}}</button>
+    <a href="/wp-admin/upload.php#manifest">查看備份明細</a></div>
+  </form>
+  {{end}}
+</main>{{template "footer"}}{{end}}
+
+{{define "archive"}}{{template "head" .}}
+<link rel="stylesheet" href="/assets/archive.css">
+<script defer src="/assets/photos.js"></script>
+<script defer src="/assets/archive.js"></script>
+</head>
+<body class="archive-body">
+{{template "archiveTop" .}}
+<main class="archive">
+  <div class="archive-heading">
+    <h1>還原預覽</h1><span>阿哲的手機　/　2023.07.08 — 11.12</span>
+    <div class="view-tabs">
+      <button type="button" aria-pressed="true" data-view="thread">私訊</button>
+      <button type="button" aria-pressed="false" data-view="log">部署紀錄</button>
+    </div>
+  </div>
+  <div class="workspace" data-view="thread">
+    <section class="phone" aria-label="私訊">
+      <header class="phone-header">
+        <div class="avatar">芸</div>
+        <div class="who"><strong>小芸</strong><small>與阿哲的對話</small></div>
+        <label class="day-picker">{{template "icon" "calendar"}}
+          <select id="days" aria-label="跳到日期">{{range .Archive.Days}}<option value="{{.ID}}" data-start="{{.Start}}">{{.Label}}</option>{{end}}</select>
+          {{template "icon" "down"}}
+        </label>
+        <button class="icon-btn" data-find aria-label="搜尋私訊" title="搜尋私訊" aria-expanded="false">{{template "icon" "search"}}</button>
+      </header>
+      <form class="find-bar" id="message-search" hidden>
+        <input type="search" aria-label="搜尋訊息內容" placeholder="搜尋私訊" autocomplete="off">
+        <output aria-live="polite"></output>
+        <button type="button" class="icon-btn prev" aria-label="上一筆">{{template "icon" "back"}}</button>
+        <button type="submit" class="icon-btn next-hit" aria-label="下一筆">{{template "icon" "forward"}}</button>
+        <button type="button" class="icon-btn close-search" aria-label="結束搜尋">{{template "icon" "close"}}</button>
+      </form>
+      <div class="thread" tabindex="0" aria-label="2023 年 7 月到 11 月的私訊">
+        {{range .Archive.Messages}}
+        <div id="m-{{.Index}}" data-day="{{.Day}}" class="message {{.From}}{{if .First}} first{{end}}{{if .Last}} last{{end}}" data-time="{{.At}}">
+          {{if .Stamp}}<time class="stamp">{{.Stamp}}</time>{{end}}
+          {{if .Unsent}}
+            <p class="unsent">{{if eq .From "me"}}你{{else}}小芸{{end}}收回了一則訊息</p>
+          {{else}}
+            <div class="message-row" title="{{.Sender}}　{{.At}}">
+              {{if and .Last (eq .From "her")}}<span class="avatar" aria-hidden="true">芸</span>{{end}}
+              <span class="sr">{{.Sender}} {{.Clock}}</span>
+              {{if .Text}}<div class="bubble{{if .React}} reacted{{end}}"><span class="words">{{.Text}}</span>{{if .React}}<span class="reaction">{{.React}}</span>{{end}}</div>
+              {{else if .Img}}
+              <button type="button" data-photo class="chat-img" data-time="{{.At}}" aria-label="放大相片，{{.Alt}}"><img width="210" height="280" loading="lazy" alt="{{.Alt}}" src="/photos/{{.Img}}"></button>
+              {{else if .Call}}
+              <div class="call {{.Call}}">{{if eq .Call "video"}}{{template "icon" "video"}}{{else}}{{template "icon" "phone"}}{{end}}
+                <div><strong>{{if eq .Call "missed"}}未接的語音通話{{else if eq .Call "video"}}視訊通話{{else}}語音通話{{end}}</strong><small>{{if .Dur}}{{.Dur}}{{else}}{{.Clock}}{{end}}</small></div>
+              </div>
+              {{else if .Post}}
+              <div class="share"><small>{{.Post.Who}} 的貼文</small><strong>{{.Post.Title}}</strong><p>{{.Post.Excerpt}}</p>{{if eq .Post.Who "關係筆記"}}<a href="/site/post/relationship-notes">查看轉貼文章 {{template "icon" "right"}}</a>{{end}}</div>
+              {{end}}
+              <time class="bubble-time">{{.Clock}}</time>
+            </div>
+          {{end}}
+          {{if .Seen}}<div class="seen">已查看</div>{{end}}
+        </div>
+        {{end}}
+        <button type="button" data-log-end class="thread-end">查看最後的部署紀錄 {{template "icon" "right"}}</button>
+      </div>
+      <footer class="phone-controls">
+        <button type="button" data-jump="0">{{template "icon" "left"}} 第一則</button>
+        <span>唯讀備份</span>
+        <button type="button" data-jump="last">最後一則 {{template "icon" "right"}}</button>
+      </footer>
+    </section>
+    <section class="record" aria-label="網站部署紀錄">
+      <header><h2>部署紀錄 <span>（{{len .Log}} 筆）</span></h2><button data-log-end type="button">跳到最後一筆 {{template "icon" "down"}}</button></header>
+      <div class="timeline" tabindex="0">
+        <p>點選有箭頭的紀錄，就能查看阿哲當時的私訊。</p>
+        {{range .Log}}{{$match := $.Archive.Match .At}}
+          {{if ge $match 0}}<button class="record-row {{.Type}}" data-jump="{{$match}}" data-at="{{.At}}" type="button">{{else}}<div class="record-row {{.Type}}">{{end}}
+            <time>{{.Date}} <span>{{.Clock}}</span></time>
+            <span class="log-event">{{.What}}{{if .Note}}<small>{{.Note}}</small>{{end}}</span>
+            {{if ge $match 0}}{{template "icon" "forward"}}</button>{{else}}</div>{{end}}
+        {{end}}
+        <div class="final-flag">
+          <code class="flag">{{.Flag3}}</code>
+          <div class="actions">
+            <button class="primary" data-verify-flag="{{.Flag3}}" data-num="3">驗證第三段 Flag</button>
+            <span class="verify-result" role="status"></span>
+            <a href="{{if .Restored}}/ending{{else}}/restore{{end}}" class="inline-link" data-unlock="3" {{if lt .Completed 3}}hidden{{end}}>{{if .Restored}}重看片尾{{else}}還原首頁{{end}} {{template "icon" "right"}}</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+{{template "lightbox"}}
+{{template "footer"}}{{end}}

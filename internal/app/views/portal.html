@@ -1,0 +1,145 @@
+{{define "portal"}}{{template "head" .}}
+<link rel="preload" as="image" href="/assets/{{if .Restored}}ending{{else}}cover{{end}}.webp">
+<link rel="stylesheet" href="/assets/portal.css"><script defer src="/assets/music.js"></script>
+</head>
+<body class="portal-body">
+<div class="scene" aria-hidden="true"></div>
+<div class="portal">
+  <header class="portal-top">
+    {{template "brand"}}
+    <nav aria-label="遊戲選單">
+      {{template "audio"}}
+      <button data-dialog="help" aria-label="玩法說明">{{template "icon" "help"}}<span>玩法說明</span></button>
+      <button data-dialog="progress" aria-label="遊戲進度">{{template "icon" "history"}}<span>遊戲進度</span></button>
+      <button class="flag-open" data-dialog="submit">{{template "icon" "flag"}}輸入 Flag</button>
+    </nav>
+  </header>
+  <main class="hero">
+    <div class="hero-copy">
+      <div class="overline"><i></i>{{if .Restored}}RESTORED{{else}}2023 . 11 . 26{{end}}</div>
+      <h1>角落</h1>
+      <p class="english" lang="en">How Well Do You Know WordPress?</p>
+      {{if .Restored}}
+      <p class="lead">「角落」已經重新上線了。<br>你把小芸拍的那兩杯咖啡放回了首頁。</p>
+      <a class="primary" href="/ending">重看片尾 {{template "icon" "right"}}</a>
+      <a class="aside-link" href="/site/">逛逛首頁</a>
+      {{else if eq .Completed 3}}
+      <p class="lead">你已經找回阿哲當初發表的十篇文章。<br>網站重新上線前，還得選出原來的首頁照片。</p>
+      <a class="primary" href="/restore">還原首頁 {{template "icon" "right"}}</a>
+      <a class="aside-link" href="/internal">回到私訊</a>
+      {{else if .HasArchive}}
+      <p class="lead">手機備份已經打開了。<br>阿哲離開後，還有誰登入過「角落」？</p>
+      <a class="primary" href="/internal">繼續讀私訊 {{template "icon" "right"}}</a>
+      <a class="aside-link" href="/wp-admin/edit.php">對照草稿</a>
+      {{else if eq .Completed 2}}
+      <p class="lead">相簿最後一張拍的是一對咖啡杯鑰匙圈。<br>小芸傳來這張照片的那天，兩人聊了些什麼？</p>
+      <a class="primary" href="/internal">開啟還原工具 {{template "icon" "right"}}</a>
+      <a class="aside-link" href="/wp-admin/upload.php">查看媒體庫</a>
+      {{else if eq .Completed 1}}
+      <p class="lead">阿哲說他把橘貓的照片存了三份。<br>你打開媒體庫，裡面只剩一個打不開的壓縮檔。</p>
+      <a class="primary" href="/wp-admin/options-general.php?page=corner-backup">繼續還原 {{template "icon" "right"}}</a>
+      <a class="aside-link" href="/wp-admin/edit.php">回到草稿</a>
+      {{else}}
+      <p class="lead">你剛接手「角落」，就有讀者問舊文章去哪了。<br>打開首頁一看，阿哲寫的十篇文章全不見了。</p>
+      <a class="primary" href="/site/">開啟備份 {{template "icon" "right"}}</a>
+      {{end}}
+    </div>
+  </main>
+  <section class="chapters" aria-label="章節進度">
+    <div class="chapters-top"><span>還原進度</span><span class="fraction"><b>{{.Completed}}</b> / 3</span><span class="line"></span><span class="backup-date">{{template "icon" "archive"}} 2023.11.12 &nbsp;23:59</span></div>
+    <div class="tracks">
+      <button class="chapter {{if ge .Completed 1}}done{{else}}active{{end}}" data-dialog="chapter1">
+        <span class="ordinal">01</span><span class="chapter-copy"><strong>後台草稿</strong><small>{{if ge .Completed 1}}已完成{{else}}進行中{{end}}</small></span>
+        {{if ge .Completed 1}}{{template "icon" "check"}}{{else}}{{template "icon" "right"}}{{end}}
+      </button>
+      <button class="chapter {{if ge .Completed 2}}done{{else if eq .Completed 1}}active{{end}}" data-dialog="chapter2">
+        <span class="ordinal">02</span><span class="chapter-copy"><strong>遺失的照片</strong><small>{{if ge .Completed 2}}已完成{{else if eq .Completed 1}}進行中{{else}}未解鎖{{end}}</small></span>
+        {{if ge .Completed 2}}{{template "icon" "check"}}{{else if eq .Completed 1}}{{template "icon" "right"}}{{else}}{{template "icon" "lock"}}{{end}}
+      </button>
+      <button class="chapter {{if ge .Completed 3}}done{{else if eq .Completed 2}}active{{end}}" data-dialog="chapter3">
+        <span class="ordinal">03</span><span class="chapter-copy"><strong>最後的部署</strong><small>{{if ge .Completed 3}}已完成{{else if eq .Completed 2}}進行中{{else}}未解鎖{{end}}</small></span>
+        {{if ge .Completed 3}}{{template "icon" "check"}}{{else if eq .Completed 2}}{{template "icon" "right"}}{{else}}{{template "icon" "lock"}}{{end}}
+      </button>
+    </div>
+  </section>
+</div>
+<dialog id="chapter1" aria-labelledby="chapter1-title">
+  {{template "close"}}<div class="overline">CHAPTER 01</div><h2 id="chapter1-title">後台草稿</h2>
+  <p>你找到前任站長阿哲兩週前存的備份。文章都還在，管理員的密碼卻沒寫在交接單上。阿哲平常有寫架站筆記的習慣，先翻翻看他當初怎麼設定這個站。</p>
+  <details><summary>看提示</summary><p>阿哲在<a href="/site/post/change-default-password">八月三十日的文章</a>裡寫過，他錄教學影片時怎麼填登入畫面上的兩個欄位。讀完也記得看看底下的留言。</p></details>
+  <div class="actions"><a class="primary" href="/site/">打開部落格 {{template "icon" "right"}}</a><a href="{{if ge .Completed 1}}/wp-admin/edit.php{{else}}/wp-login.php{{end}}">{{if ge .Completed 1}}查看草稿{{else}}後台登入{{end}}</a></div>
+</dialog>
+<dialog id="chapter2" aria-labelledby="chapter2-title">
+  {{template "close"}}<div class="overline">CHAPTER 02</div><h2 id="chapter2-title">遺失的照片</h2>
+  {{if lt .Completed 1}}<p>你還沒完成第一章。請先登入後台，驗證控制台裡的第一段 Flag。</p><button class="primary" data-dialog="chapter1">回到第一章 {{template "icon" "right"}}</button>
+  {{else}}
+  <p>媒體庫裡的壓縮檔是空的。阿哲在十月改過備份時間，只要當晚第二次備份有成功，應該還找得到設定檔的副本。</p>
+  <details><summary>看提示</summary><p>阿哲在<a href="/site/post/backups-are-attack-surface">這篇文章</a>裡寫了副本搬去哪裡。他另外寫過一篇<a href="/site/post/backup-plugin-paths">外掛使用說明</a>，解釋清單裡的箭頭怎麼用。</p></details>
+  <div class="actions"><a class="primary" href="/wp-admin/options-general.php?page=corner-backup">開啟外掛 {{template "icon" "right"}}</a><a href="/wp-admin/upload.php">媒體庫</a></div>
+  {{end}}
+</dialog>
+<dialog id="chapter3" aria-labelledby="chapter3-title">
+  {{template "close"}}<div class="overline">CHAPTER 03</div><h2 id="chapter3-title">最後的部署</h2>
+  {{if lt .Completed 2}}<p>你得先完成第二章，才能從媒體庫的備份明細取得部署金鑰。</p><button class="primary" data-dialog="chapter{{if eq .Completed 0}}1{{else}}2{{end}}">回到目前章節 {{template "icon" "right"}}</button>
+  {{else}}
+  <p>阿哲最後一次更新網站是在十一月十二日晚上。兩個星期後，部署紀錄裡又多了兩筆。打開還原預覽，就能查到那天凌晨哪個帳號登入過後台。</p>
+  <details><summary>看提示</summary><p>請到<a href="/wp-admin/upload.php#manifest">媒體庫的備份明細</a>複製部署金鑰，再貼到還原工具裡。阿哲曾經寫過<a href="/site/post/deploy-keys">為什麼備份裡會有這組金鑰</a>。</p></details>
+  <div class="actions"><a href="/internal" class="primary">{{if .HasArchive}}回到私訊{{else}}開啟還原工具{{end}} {{template "icon" "right"}}</a><a href="/wp-admin/upload.php#manifest">備份明細</a></div>
+  {{end}}
+</dialog>
+<dialog id="help" aria-labelledby="help-title">
+  {{template "close"}}<div class="overline">CORNER</div><h2 id="help-title">玩法說明</h2>
+  <p>你是部落格「角落」的新管理員。前任站長阿哲留下了一份網站備份。要讓「角落」重新上線，你得先找回他存在後台的資料。</p>
+  <ol><li>按「開啟備份」就能閱讀阿哲以前寫的文章。遇到不知道怎麼操作的地方，可以回到案情板，點選目前的章節查看提示。</li>
+  <li>每一章都有一段長得像 <code>FLAG{…}</code> 的驗證碼。按下旁邊的驗證按鈕，或回到案情板選「輸入 Flag」，貼上完整的驗證碼，就能開啟下一章。</li>
+  <li>完成第三章後，請從相簿裡選出阿哲原本放在首頁的照片。</li></ol>
+  <p class="quiet">這是模擬的 WordPress 站台，登入時請使用遊戲裡的資料。瀏覽器會自動存檔。如果要換電腦，可以到「遊戲進度」匯出存檔。</p>
+  <button class="primary" data-close>知道了 {{template "icon" "check"}}</button>
+</dialog>
+<dialog id="submit" aria-labelledby="submit-title">
+  {{template "close"}}<div class="overline">FLAG</div><h2 id="submit-title">輸入 Flag</h2>
+  <form id="flag-form">
+    <label for="flag-input">請貼上整段 Flag，連同前後的大括號一起複製。</label>
+    <input id="flag-input" name="flag" required maxlength="256" placeholder="FLAG{…}" spellcheck="false" autocapitalize="off" autocomplete="off">
+    <div class="actions"><button class="primary" type="submit">驗證 {{template "icon" "right"}}</button><span id="flag-msg" role="status"></span></div>
+  </form>
+</dialog>
+<dialog id="progress" aria-labelledby="progress-title">
+  {{template "close"}}<div class="overline">SAVE FILE</div><h2 id="progress-title">遊戲進度</h2>
+  <ol id="progress-events"></ol>
+  <div class="controls">
+    <button id="undo" class="secondary" type="button">回溯一步</button>
+    <button id="reset" class="secondary danger" type="button">重置進度</button>
+  </div>
+  <details id="transfer"><summary>匯出或匯入存檔</summary>
+    <label for="blob">你可以複製或下載目前的存檔。要讀取舊進度，請貼上存檔內容或選擇檔案，再按「匯入」。</label>
+    <textarea id="blob" spellcheck="false" rows="4" placeholder="貼上存檔內容"></textarea>
+    <div class="controls">
+      <button id="export" class="secondary">複製存檔</button>
+      <button id="download" class="secondary">下載</button>
+      <button id="pick" class="secondary">選檔</button>
+      <input id="import-file" type="file" accept="application/json,.json,.txt" hidden>
+      <button id="import" class="secondary">匯入</button>
+    </div>
+  </details>
+  <p id="progress-msg" role="status"></p>
+  <div class="build">StoryCTF v{{.Version}} · 模擬 WordPress</div>
+</dialog>
+{{template "footer"}}{{end}}
+
+{{define "ending"}}{{template "head" .}}<link rel="stylesheet" href="/assets/portal.css"><script defer src="/assets/music.js"></script></head>
+<body class="portal-body ending">
+<div class="scene" role="img" aria-label="咖啡廳靠窗的老位子。桌上剩一杯美式和一個咖啡杯鑰匙圈。"></div>
+<div class="portal">
+  <header class="portal-top">{{template "brand"}}{{template "audio"}}</header>
+  <main class="hero"><div class="hero-copy">
+    <div class="overline"><i></i>2023 . 11 . 12 &nbsp; 23:58</div>
+    <h1>謝謝你取的名字</h1>
+    <p class="english">阿哲 · 最後一次部署</p>
+  </div></main>
+  <footer class="ending-foot">
+    <p>{{template "icon" "check"}} 首頁已還原</p>
+    <div class="actions"><a href="/site/" class="primary">回到角落 {{template "icon" "right"}}</a><a href="/internal">重看私訊</a><a href="/">案情板</a></div>
+  </footer>
+</div>
+{{template "footer"}}{{end}}

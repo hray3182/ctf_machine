@@ -1,0 +1,35 @@
+{{define "icon"}}<svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#{{.}}"></use></svg>{{end}}
+{{define "head"}}<!doctype html>
+<html lang="zh-Hant-TW" data-page="{{.Page}}" data-save="{{.Save}}" data-completed="{{.Completed}}" data-restored="{{.Restored}}" data-archive="{{.HasArchive}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#171812">
+<title>{{.Title}}{{if ne .Page "portal"}} · 角落{{end}}</title>
+<link rel="icon" href="/assets/corner.svg">
+<link rel="stylesheet" href="/assets/style.css">
+<script defer src="/assets/app.js"></script>
+{{end}}
+{{define "brand"}}<a class="wordmark" href="/" aria-label="角落，回到案情板">{{template "icon" "cup"}}<span>CORNER</span></a>{{end}}
+{{define "audio"}}<button type="button" class="icon-btn audio" data-audio aria-label="開啟背景音樂" title="開啟背景音樂" aria-pressed="false">{{template "icon" "mute"}}{{template "icon" "sound"}}</button>{{end}}
+{{define "close"}}<button class="icon-btn close" type="button" aria-label="關閉" data-close>{{template "icon" "close"}}</button>{{end}}
+{{define "home"}}<a class="inline-link" href="/">{{template "icon" "left"}} 案情板</a>{{end}}
+{{define "progress-link"}}<a class="inline-link" href="/#progress" aria-label="還原進度 {{.Completed}} / 3">{{template "icon" "archive"}}<span data-count>{{.Completed}}</span> / 3</a>{{end}}
+{{define "footer"}}<div class="notification" role="status" hidden></div>
+<noscript>請開啟 JavaScript，才能記錄進度和讀取備份。</noscript>
+</body></html>{{end}}
+{{define "pass"}}
+<div class="pass">
+  <span>部署金鑰</span>
+  <code id="pass">{{.Pass}}</code>
+  <button type="button" class="button" data-copy="pass">{{template "icon" "copy"}} 複製金鑰</button>
+</div>
+{{end}}
+{{define "lightbox"}}
+<dialog id="lightbox" class="lightbox" aria-label="相片檢視器">
+  {{template "close"}}
+  <button class="icon-btn lightbox-prev" type="button" aria-label="上一張">{{template "icon" "back"}}</button>
+  <figure><img id="zoom" alt=""><figcaption><time></time><span></span></figcaption></figure>
+  <button class="icon-btn lightbox-next" type="button" aria-label="下一張">{{template "icon" "forward"}}</button>
+</dialog>
+{{end}}

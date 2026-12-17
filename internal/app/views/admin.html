@@ -1,0 +1,113 @@
+{{define "login"}}{{template "head" .}}
+<link rel="stylesheet" href="/assets/admin.css"></head>
+<body class="login-body">
+<main id="login">
+  <a href="/site/" class="login-mark">{{template "icon" "cup"}}</a>
+  <h1>登入角落</h1>
+  {{if .Error}}<p class="notice warning" role="alert">{{.Error}}</p>{{end}}
+  <form method="post" action="/wp-login.php" name="loginform" autocomplete="off">
+    <input type="hidden" name="redirect_to" value="{{.Redirect}}">
+    <label for="user_login">使用者名稱</label>
+    <input id="user_login" name="log" required type="text" autocapitalize="off" spellcheck="false" autocomplete="off">
+    <label for="user_pass">密碼</label>
+    <div class="password-box"><input id="user_pass" name="pwd" required type="password" autocomplete="off">
+    <button class="icon-btn" data-reveal type="button" aria-label="顯示密碼" title="顯示密碼">{{template "icon" "eye"}}</button></div>
+    <button class="button button-primary" id="wp-submit" type="submit">登入</button>
+    <p class="hint">這是遊戲裡的模擬後台，請勿使用自己的密碼。</p>
+  </form>
+  <a href="/site/post/change-default-password">阿哲的登入筆記</a>
+  <div class="login-links"><a href="/site/">{{template "icon" "left"}} 回到角落</a><a href="/">案情板</a></div>
+</main>{{template "footer"}}{{end}}
+
+{{define "adminOpen"}}{{template "head" .}}
+<link rel="stylesheet" href="/assets/admin.css">
+</head><body class="wp-admin">
+<header id="wpadminbar">
+  <div><a href="/site/">{{template "icon" "home"}} 角落</a><a href="/">案情板</a>{{template "progress-link" .}}</div>
+  <div><span>你好，admin</span><a href="/wp-logout.php">登出</a></div>
+</header>
+<nav class="admin-menu" aria-label="後台選單">
+  <a href="/wp-admin/" {{if eq .Page "dashboard"}}aria-current="page"{{end}}>{{template "icon" "grid"}} 控制台</a>
+  <a href="/wp-admin/edit.php?post_status=draft" {{if eq .Page "drafts"}}aria-current="page"{{end}}>{{template "icon" "write"}} 草稿</a>
+  <a href="/wp-admin/upload.php" {{if eq .Page "uploads"}}aria-current="page"{{end}}>{{template "icon" "image"}} 媒體庫</a>
+  <a href="/wp-admin/plugins.php" {{if eq .Page "plugins"}}aria-current="page"{{end}}>{{template "icon" "plug"}} 外掛</a>
+  <a href="/wp-admin/options-general.php?page=corner-backup" {{if eq .Page "plugin"}}aria-current="page"{{end}}>{{template "icon" "archive"}}<span>Corner Backup</span></a>
+</nav>
+<main class="wpcontent"><div class="wrap">
+{{end}}
+{{define "adminClose"}}<footer class="wpfoot">角落 &nbsp; / &nbsp; WordPress 備份預覽</footer></div></main>{{template "footer"}}{{end}}
+
+{{define "dashboard"}}{{template "adminOpen" .}}
+<h1>控制台</h1>
+<div class="notice">{{if .Restored}}首頁已經還原，只有管理員能查看草稿。{{else}}你正在查看 2023 年 11 月 12 日 23:59 的備份。{{if lt .Completed 2}}媒體庫尚未還原。{{end}}{{end}}{{if eq .Completed 0}}<a class="jump-check" href="#admin-check">前往管理員驗證 {{template "icon" "down"}}</a>{{end}}</div>
+<div class="dashboard-grid">
+  <section class="card latest">
+    <h2>最近的草稿 <a href="/wp-admin/edit.php?post_status=draft">全部 {{len .Drafts}} 篇</a></h2>
+    {{range $i, $draft := .Drafts}}{{if lt $i 3}}
+    <article>
+      <header><a href="/wp-admin/edit.php?post_status=draft#draft-{{.ID}}">{{.Title}}</a><time>{{.At}}</time></header>
+      {{if eq $i 0}}{{template "draftBody" .}}{{else}}<p>{{if .Quotes}}「{{index .Quotes 0}}」{{else}}{{.Body}}{{end}}</p>{{end}}
+    </article>
+    {{end}}{{end}}
+  </section>
+  <div>
+    <section id="admin-check" class="card">
+      <h2>管理員驗證</h2>
+      <div class="inside">
+        <p>站長　阿哲　 ·　已發佈 {{len .Posts}} 篇文章</p>
+        <code class="flag">{{.Flag1}}</code>
+        <button class="button button-primary" data-verify-flag="{{.Flag1}}" data-num="1">驗證第一段 Flag</button>
+        <span class="verify-result" role="status"></span>
+        <p class="next" data-unlock="1" {{if lt .Completed 1}}hidden{{end}}><a href="/wp-admin/edit.php?post_status=draft">查看所有草稿</a>　<a href="/wp-admin/options-general.php?page=corner-backup">打開備份外掛 {{template "icon" "right"}}</a></p>
+      </div>
+    </section>
+    <section class="card">
+      <h2>站台概況</h2>
+      <ul class="quick">
+        <li><a href="/site/">{{template "icon" "home"}} 查看網站</a></li>
+        <li><a href="/wp-admin/upload.php">{{template "icon" "image"}} 媒體庫與備份清單</a></li>
+        <li><a href="/wp-admin/plugins.php">{{template "icon" "plug"}} 管理外掛</a></li>
+      </ul>
+    </section>
+  </div>
+</div>{{template "adminClose"}}{{end}}
+
+{{define "draftBody"}}
+{{if .Opening}}<p>{{.Opening}}</p>{{end}}
+{{if .Quotes}}<blockquote>{{range .Quotes}}<div>「{{.}}」</div>{{end}}</blockquote>{{end}}
+<p class="draft-text">{{.Body}}</p>
+{{end}}
+{{define "drafts"}}{{template "adminOpen" .}}
+<h1>文章 <small>草稿（{{len .Drafts}}）</small></h1>
+<div class="draft-layout">
+  <label class="draft-picker">跳到草稿
+    <select id="draft-nav">
+      {{range .Drafts}}<option value="draft-{{.ID}}">{{slice .At 5 10}}　{{.Title}}</option>{{end}}
+    </select>
+  </label>
+  <nav class="card draft-index" aria-label="草稿清單">
+    <h2>最後修改 <span>新到舊</span></h2>
+    {{range .Drafts}}<a href="#draft-{{.ID}}"><time>{{slice .At 5 10}}</time>{{.Title}}</a>{{end}}
+  </nav>
+  <section class="draft-list">
+    {{range $i,$draft := .Drafts}}
+    <article class="card draft" id="draft-{{.ID}}">
+      <header><time>{{.At}}</time>　阿哲 · 草稿</header><h2>{{.Title}}</h2>
+      {{template "draftBody" .}}
+      {{if $.HasArchive}}<a class="context" href="/internal#{{$.Archive.DraftAnchor $draft}}">回到這段私訊 {{template "icon" "right"}}</a>{{end}}
+    </article>
+    {{end}}
+    {{if ge .Completed 1}}<a class="button button-primary" href="/wp-admin/options-general.php?page=corner-backup">前往 Corner Backup {{template "icon" "right"}}</a>
+    {{else}}<a class="button" href="/wp-admin/">回控制台驗證第一段 Flag</a>{{end}}
+  </section>
+</div>
+{{template "adminClose"}}{{end}}
+
+{{define "plugins"}}{{template "adminOpen" .}}
+<h1>外掛</h1>
+<div class="card plugins">
+  <h2>已啟用（1）</h2>
+  <div class="inside"><div>{{template "icon" "archive"}} <strong>Corner Backup</strong>　0.3
+  <p>這套外掛由阿哲開發，每天晚上 11 點 59 分會另外儲存一份站台設定。</p></div>
+  <a class="button" href="/wp-admin/options-general.php?page=corner-backup">設定</a></div>
+</div>{{template "adminClose"}}{{end}}

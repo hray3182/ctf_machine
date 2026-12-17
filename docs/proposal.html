@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How Well Do You Know WordPress? — 第六組期末報告計劃書</title>
+<style>
+  :root {
+    --ink: #0f172a;
+    --body: #263244;
+    --muted: #667085;
+    --line: #e3e7ee;
+    --line-strong: #cdd4df;
+    --accent: #0f766e;
+    --accent-soft: #e6f4f1;
+    --amber: #b45309;
+    --paper: #ffffff;
+    --bg: #edf0f4;
+    --cover: #0b1220;
+    --cover-line: rgba(148, 163, 184, 0.22);
+    --cover-muted: #94a3b8;
+  }
+
+  * { box-sizing: border-box; }
+
+  @page { size: A4; margin: 0; }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--body);
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Heiti TC", sans-serif;
+    font-size: 10pt;
+    line-height: 1.66;
+    -webkit-font-smoothing: antialiased;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .page {
+    position: relative;
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto 10mm;
+    padding: 17mm 17mm 12mm;
+    background: var(--paper);
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.10);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 3mm;
+    border-bottom: 0.35mm solid var(--line);
+    font-size: 8pt;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .page-header strong {
+    color: var(--ink);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+  }
+
+  .page-footer {
+    margin-top: auto;
+    padding-top: 3mm;
+    border-top: 0.35mm solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 7.6pt;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+
+  .page-footer .pageno {
+    color: var(--ink);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .page-footer .pageno span { color: var(--accent); }
+
+  /* ---------- Cover ---------- */
+  .cover {
+    background:
+      radial-gradient(1100px 520px at 82% -12%, rgba(15, 118, 110, 0.30), transparent 62%),
+      radial-gradient(760px 460px at -10% 104%, rgba(180, 83, 9, 0.18), transparent 60%),
+      var(--cover);
+    color: #e2e8f0;
+    padding: 18mm 17mm 15mm;
+  }
+
+  .cover::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--cover-line) 0.25mm, transparent 0.25mm),
+      linear-gradient(90deg, var(--cover-line) 0.25mm, transparent 0.25mm);
+    background-size: 18mm 18mm;
+    mask-image: linear-gradient(180deg, rgba(0,0,0,0.55), transparent 72%);
+    -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0.55), transparent 72%);
+    pointer-events: none;
+  }
+
+  .cover > * { position: relative; z-index: 1; }
+
+  .cover-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8mm;
+    font-size: 8pt;
+    letter-spacing: 0.14em;
+    color: var(--cover-muted);
+    text-transform: uppercase;
+  }
+
+  .cover-top .brand {
+    display: flex;
+    align-items: center;
+    gap: 3mm;
+    color: #dbe4ef;
+    font-weight: 600;
+  }
+
+  .brand-mark {
+    width: 7mm;
+    height: 7mm;
+    border: 0.5mm solid var(--accent);
+    border-radius: 1.2mm;
+    display: grid;
+    place-items: center;
+    font-family: ui-monospace, "JetBrains Mono", monospace;
+    font-size: 7pt;
+    color: #5eead4;
+    letter-spacing: 0;
+  }
+
+  .cover-kicker {
+    margin-top: 34mm;
+    font-family: ui-monospace, "JetBrains Mono", "IBM Plex Mono", monospace;
+    font-size: 8.4pt;
+    letter-spacing: 0.16em;
+    color: #5eead4;
+  }
+
+  .cover-title {
+    margin: 4mm 0 0;
+    font-family: "Noto Serif TC", "Noto Serif CJK TC", "Songti TC", "PMingLiU", serif;
+    font-size: 34pt;
+    line-height: 1.22;
+    font-weight: 800;
+    letter-spacing: 0.015em;
+    color: #f8fafc;
+  }
+
+  .cover-title .accent { color: #5eead4; }
+
+  .cover-sub {
+    margin: 6mm 0 0;
+    max-width: 132mm;
+    font-size: 12.2pt;
+    line-height: 1.75;
+    color: #b6c2d2;
+    font-weight: 400;
+  }
+
+  .terminal {
+    margin-top: 14mm;
+    width: 132mm;
+    border: 0.35mm solid rgba(94, 234, 212, 0.24);
+    border-radius: 2.4mm;
+    background: rgba(2, 6, 23, 0.62);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.28);
+    overflow: hidden;
+  }
+
+  .terminal-bar {
+    display: flex;
+    align-items: center;
+    gap: 1.6mm;
+    padding: 2.4mm 3.4mm;
+    border-bottom: 0.25mm solid rgba(148, 163, 184, 0.16);
+    background: rgba(15, 23, 42, 0.55);
+  }
+
+  .dot { width: 2.1mm; height: 2.1mm; border-radius: 50%; background: #475569; }
+  .dot:nth-child(1) { background: #f87171; }
+  .dot:nth-child(2) { background: #fbbf24; }
+  .dot:nth-child(3) { background: #34d399; }
+  .terminal-title {
+    margin-left: 2mm;
+    font-family: ui-monospace, "JetBrains Mono", monospace;
+    font-size: 7.2pt;
+    color: #64748b;
+    letter-spacing: 0.06em;
+  }
+
+  .terminal-body {
+    padding: 4mm 4.5mm 4.6mm;
+    font-family: ui-monospace, "JetBrains Mono", "IBM Plex Mono", monospace;
+    font-size: 8.2pt;
+    line-height: 1.85;
+    color: #cbd5e1;
+  }
+
+  .terminal-body .prompt { color: #5eead4; }
+  .terminal-body .dim { color: #64748b; }
+  .terminal-body .val { color: #fbbf24; }
+
+  .cover-meta {
+    margin-top: auto;
+    padding-top: 12mm;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6mm;
+    border-top: 0.35mm solid rgba(148, 163, 184, 0.22);
+  }
+
+  .cover-meta dt {
+    margin: 0 0 1.2mm;
+    font-size: 7pt;
+    letter-spacing: 0.16em;
+    color: #64748b;
+    text-transform: uppercase;
+  }
+
+  .cover-meta dd {
+    margin: 0;
+    font-size: 9.2pt;
+    line-height: 1.55;
+    color: #e2e8f0;
+    font-weight: 500;
+  }
+
+  .cover-foot {
+    margin-top: 9mm;
+    display: flex;
+    justify-content: space-between;
+    font-family: ui-monospace, monospace;
+    font-size: 7.2pt;
+    letter-spacing: 0.12em;
+    color: #64748b;
+  }
+
+  .cover-foot .pg { color: #5eead4; }
+
+  /* ---------- Content typography ---------- */
+  .section { margin-top: 5.2mm; }
+  .section:first-of-type { margin-top: 0; }
+
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    gap: 3.2mm;
+    margin-bottom: 2.6mm;
+  }
+
+  .section-no {
+    font-family: ui-monospace, "JetBrains Mono", monospace;
+    font-size: 8pt;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 14.6pt;
+    line-height: 1.35;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    color: var(--ink);
+  }
+
+  h3 {
+    margin: 0 0 1.4mm;
+    font-size: 10.4pt;
+    line-height: 1.5;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  p { margin: 0 0 2.4mm; }
+  p:last-child { margin-bottom: 0; }
+
+  .lead {
+    font-size: 10.8pt;
+    line-height: 1.8;
+    color: #1f2937;
+  }
+
+  .muted { color: var(--muted); }
+  .small { font-size: 8.6pt; line-height: 1.62; }
+  .mono { font-family: ui-monospace, "JetBrains Mono", monospace; }
+
+  .accent { color: var(--accent); }
+  .nowrap { white-space: nowrap; }
+
+  /* ---------- Tables ---------- */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.3pt;
+    line-height: 1.55;
+  }
+
+  thead th {
+    text-align: left;
+    font-size: 7.4pt;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 700;
+    padding: 1.9mm 2.3mm;
+    background: #f5f7fa;
+    border-top: 0.45mm solid var(--ink);
+    border-bottom: 0.35mm solid var(--line-strong);
+    white-space: nowrap;
+  }
+
+  tbody td {
+    padding: 1.9mm 2.3mm;
+    border-bottom: 0.3mm solid var(--line);
+    vertical-align: top;
+    color: #344054;
+  }
+
+  tbody tr:nth-child(even) td { background: #fbfcfe; }
+
+  td .ch {
+    display: inline-block;
+    font-family: ui-monospace, monospace;
+    font-size: 7.2pt;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: 1mm;
+    padding: 0.3mm 1.2mm;
+    margin-right: 1.4mm;
+  }
+
+  td b { color: var(--ink); }
+
+  .table-note {
+    margin-top: 1.6mm;
+    font-size: 7.6pt;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+
+  /* ---------- Plain list ---------- */
+  ul.plain { margin: 0; padding-left: 5mm; }
+  ul.plain li { margin-bottom: 1.2mm; }
+
+  /* ---------- Screen-only toolbar ---------- */
+  .toolbar {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 30;
+    display: flex;
+    gap: 8px;
+  }
+
+  .toolbar button {
+    border: 1px solid #0f766e;
+    background: #0f766e;
+    color: #fff;
+    font: 600 12px/1 "Noto Sans TC", sans-serif;
+    padding: 10px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(15, 118, 110, 0.28);
+  }
+
+  .toolbar button.ghost {
+    background: #fff;
+    color: #0f766e;
+  }
+
+  /* ---------- Print ---------- */
+  @media print {
+    body { background: #fff; }
+    .page {
+      margin: 0;
+      box-shadow: none;
+      page-break-after: always;
+      break-after: page;
+    }
+    .page:last-child { page-break-after: auto; break-after: auto; }
+    .toolbar { display: none; }
+    .cover { break-after: page; }
+  }
+
+  @media screen and (max-width: 900px) {
+    .page { width: 100%; min-height: auto; padding: 24px 20px; }
+    .cover-meta { grid-template-columns: 1fr 1fr; }
+    .cover-title { font-size: 28pt; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ PAGE 1 · COVER ============ -->
+<section class="page cover">
+  <div class="cover-top">
+    <div class="brand">
+      <span class="brand-mark">CTF</span>
+      <span>NKUST · Internet Security</span>
+    </div>
+    <span>期末報告計劃書 · 2026</span>
+  </div>
+
+  <div class="cover-kicker">WORDPRESS CTF MACHINE</div>
+
+  <h1 class="cover-title">How Well Do You<br>Know <span class="accent">WordPress</span>?</h1>
+
+  <p class="cover-sub">
+    接手一座從備份還原回來的 WordPress 小站，照著前任站長的部落格，找出他沒做到的事。
+  </p>
+
+  <dl class="cover-meta">
+    <div>
+      <dt>Course</dt>
+      <dd>網路安全<br>Internet Security</dd>
+    </div>
+    <div>
+      <dt>Team · 第六組</dt>
+      <dd>C112156233 蘇泓叡<br>C112152252 黃鼎鈞<br>C115151130 王奕加</dd>
+    </div>
+    <div>
+      <dt>Date</dt>
+      <dd>2026. 11.<br>Version 1.0</dd>
+    </div>
+  </dl>
+
+  <div class="cover-foot">
+    <span>NATIONAL KAOHSIUNG UNIVERSITY OF SCIENCE AND TECHNOLOGY</span>
+    <span class="pg">01 / 03</span>
+  </div>
+</section>
+
+<!-- ============ PAGE 2 ============ -->
+<section class="page">
+  <header class="page-header">
+    <strong>How Well Do You Know WordPress?</strong>
+    <span>期末報告計劃書 · 第六組</span>
+  </header>
+
+  <div class="section">
+    <div class="section-head">
+      <span class="section-no">01</span>
+      <h2>主題與劇情</h2>
+    </div>
+
+    <p class="lead">
+      我們要做一台 WordPress 主題的 CTF 靶機。玩家扮演剛接手「角落」小站的新管理員。這個站剛從一份舊備份還原回來，前任站長已經離開，只留下網站和他寫的部落格。站長的部落格和紀錄裡斷斷續續提到他的女友，字裡行間看得出這段感情越來越失控，也是他最後丟下網站離開的原因。她本人不會出現，也和攻擊點無關，只是劇情背景。
+    </p>
+    <p>
+      站長在部落格上說自己都照 WordPress 官方的安全建議設定好了，其實沒有。玩家要自己去查官方的安全指南，拿來對照這個站，找出站長沒做到的地方。這就是本靶機的 ARG：線索在靶機裡，答案在真實世界的官方文件。過程中會從登入後台一路走到內部部署系統，最後在部署紀錄裡看到這個站當初發生了什麼事。
+    </p>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <span class="section-no">02</span>
+      <h2>攻擊點設計</h2>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width:22%;">關卡 / 難度</th>
+          <th style="width:34%;">玩家要做的事</th>
+          <th style="width:30%;">學習目標</th>
+          <th style="width:14%;">類型</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="ch">CH1</span><b>預設帳密</b><br><span class="muted small">入門 · 約 10 分鐘</span></td>
+          <td>發現站長沒改預設密碼，登入 WordPress 後台，在還原報告中找到第一個 Flag。</td>
+          <td>了解預設帳密與弱密碼的風險，以及帳號管理的基本做法。</td>
+          <td>OWASP A07<br>認證失效</td>
+        </tr>
+        <tr>
+          <td><span class="ch">CH2</span><b>外掛路徑穿越</b><br><span class="muted small">中等 · 約 20 分鐘</span></td>
+          <td>檢查後台的備份外掛，利用下載功能沒過濾檔名的漏洞，讀到網站設定的備份檔。</td>
+          <td>理解路徑穿越的原理，學會輸入驗證與路徑正規化的防禦方式。</td>
+          <td>OWASP A01<br>存取控制失效</td>
+        </tr>
+        <tr>
+          <td><span class="ch">CH3</span><b>部署金鑰外洩</b><br><span class="muted small">中高 · 約 20 分鐘</span></td>
+          <td>從備份檔中找到內部部署系統的位置和金鑰，登入後觸發部署，拿到最後的 Flag 與事件紀錄。</td>
+          <td>了解把秘密寫在設定檔或備份裡的後果，以及金鑰管理與輪替。</td>
+          <td>OWASP A05<br>安全設定錯誤</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="table-note">
+      註：以上三關是目前的初步規劃。WordPress 可以下手的地方很多，例如 XML-RPC 暴力破解、REST API 列舉使用者、外掛的檔案上傳漏洞、外洩的 debug.log 等，我們還在研究哪些適合放進來。最後的關卡可能會調整，但會維持至少三種不同類型的攻擊點和由易到難的順序。
+    </p>
+    <ul class="plain small" style="margin-top:2.6mm;">
+      <li><b>難度梯度：</b>CH1 只要會用瀏覽器；CH2 要會看網址參數、理解目錄結構；CH3 要能把前兩關的線索串起來。</li>
+      <li><b>提示系統：</b>靶機內只有站長文章裡的關鍵字，正確做法要玩家自己到 WordPress 官方文件查，也藉此練習查閱官方安全文件。前導投影片再給起手線索。</li>
+    </ul>
+  </div>
+
+  <footer class="page-footer">
+    <span>How Well Do You Know WordPress? · 第六組</span>
+    <span class="pageno"><span>02</span> / 03</span>
+  </footer>
+</section>
+
+<!-- ============ PAGE 3 ============ -->
+<section class="page">
+  <header class="page-header">
+    <strong>How Well Do You Know WordPress?</strong>
+    <span>期末報告計劃書 · 第六組</span>
+  </header>
+
+  <div class="section">
+    <div class="section-head">
+      <span class="section-no">03</span>
+      <h2>技術架構與部署方式</h2>
+    </div>
+
+    <ul class="plain">
+      <li><b>技術：</b>用 Go 寫成單一執行檔，假的 WordPress 頁面、外掛、部落格和題目檔案全部打包在裡面，不含真正的 WordPress 或 PHP。</li>
+      <li><b>部署：</b>不用 Docker 或 VM。下載執行檔後雙擊執行，瀏覽器會自動打開題目網址（<span class="mono small">http://127.0.0.1:18787</span>），不需要安裝或管理員權限，也不用重開機。</li>
+      <li><b>環境需求：</b>Windows 10/11 或 Linux（x64）、任一現代瀏覽器；一般教室電腦即可，不需要網路。</li>
+      <li><b>重置與重現：</b>每次重啟狀態都一樣，Flag 位置固定。進度存在瀏覽器裡，可以一鍵重置重玩。</li>
+      <li><b>安全隔離：</b>只監聽本機 127.0.0.1，外部連不進來。路徑穿越只能在題目的 sandbox 資料夾內發生，碰不到真實系統檔案。</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <span class="section-no">04</span>
+      <h2>成果規劃與時程</h2>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width:24%;">時間</th>
+          <th style="width:52%;">工作內容</th>
+          <th style="width:24%;">負責人</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>11/10 – 11/23</td><td>完成劇情文案、站長部落格文章與三關細節</td><td>黃鼎鈞、王奕加</td></tr>
+        <tr><td>11/24 – 12/07</td><td><b>成果一：靶機</b>，包含穩定性測試、撰寫 README（需求、啟動、連線、重置方式）、組內互測</td><td>蘇泓叡</td></tr>
+        <tr><td>12/08 – 12/14</td><td><b>成果二：前導投影片</b>，內容有劇情背景、技術介紹、規則與 Flag 格式、起手提示</td><td>王奕加</td></tr>
+        <tr><td>12/15 – 12/21</td><td><b>成果三：解答投影片</b>，內容有解題路線圖、逐關步驟與截圖、漏洞原理與修補、常見卡關點；另附文字版解題攻略（WriteUp）</td><td>黃鼎鈞、蘇泓叡</td></tr>
+        <tr><td>12/22</td><td>繳交三項成果並上台展示</td><td>全組</td></tr>
+        <tr><td>12/29</td><td>成果發表、Flag 公布</td><td>全組</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <span class="section-no">05</span>
+      <h2>預期困難與對策</h2>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width:28%;">困難</th>
+          <th style="width:72%;">對策</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>玩家找不到官方文件</td><td>站長文章裡的關鍵字會對應官方文件的用詞，前導投影片也會提示搜尋方向。</td></tr>
+        <tr><td>難度抓不準</td><td>先組內互測、再找其他同學試玩，依卡關情況調整提示文章的明顯程度。</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <footer class="page-footer">
+    <span>How Well Do You Know WordPress? · 第六組</span>
+    <span class="pageno"><span>03</span> / 03</span>
+  </footer>
+</section>
+
+<div class="toolbar">
+  <button onclick="window.print()">列印 / 存成 PDF</button>
+</div>
+
+</body>
+</html>
