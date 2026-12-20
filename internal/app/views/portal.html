@@ -16,10 +16,10 @@
   </header>
   <main class="hero">
     <div class="hero-copy">
-      <div class="overline"><i></i>{{if .Restored}}RESTORED{{else}}2023 . 11 . 26{{end}}</div>
+      <div class="overline"><i></i>{{block "editionTag" .}}{{end}}{{if .Restored}}RESTORED{{else}}2023 . 11 . 26{{end}}</div>
       <h1>角落</h1>
       <p class="english" lang="en">How Well Do You Know WordPress?</p>
-      {{if .Restored}}
+{{block "caseLead" .}}      {{if .Restored}}
       <p class="lead">「角落」已經重新上線了。<br>你把小芸拍的那兩杯咖啡放回了首頁。</p>
       <a class="primary" href="/ending">重看片尾 {{template "icon" "right"}}</a>
       <a class="aside-link" href="/site/">逛逛首頁</a>
@@ -43,27 +43,27 @@
       <p class="lead">你剛接手「角落」，就有讀者問舊文章去哪了。<br>打開首頁一看，阿哲寫的十篇文章全不見了。</p>
       <a class="primary" href="/site/">開啟備份 {{template "icon" "right"}}</a>
       {{end}}
-    </div>
+{{end}}    </div>
   </main>
   <section class="chapters" aria-label="章節進度">
     <div class="chapters-top"><span>還原進度</span><span class="fraction"><b>{{.Completed}}</b> / 3</span><span class="line"></span><span class="backup-date">{{template "icon" "archive"}} 2023.11.12 &nbsp;23:59</span></div>
     <div class="tracks">
       <button class="chapter {{if ge .Completed 1}}done{{else}}active{{end}}" data-dialog="chapter1">
-        <span class="ordinal">01</span><span class="chapter-copy"><strong>後台草稿</strong><small>{{if ge .Completed 1}}已完成{{else}}進行中{{end}}</small></span>
+        <span class="ordinal">01</span><span class="chapter-copy"><strong>{{block "title1" .}}後台草稿{{end}}</strong><small>{{if ge .Completed 1}}已完成{{else}}進行中{{end}}</small></span>
         {{if ge .Completed 1}}{{template "icon" "check"}}{{else}}{{template "icon" "right"}}{{end}}
       </button>
       <button class="chapter {{if ge .Completed 2}}done{{else if eq .Completed 1}}active{{end}}" data-dialog="chapter2">
-        <span class="ordinal">02</span><span class="chapter-copy"><strong>遺失的照片</strong><small>{{if ge .Completed 2}}已完成{{else if eq .Completed 1}}進行中{{else}}未解鎖{{end}}</small></span>
+        <span class="ordinal">02</span><span class="chapter-copy"><strong>{{block "title2" .}}遺失的照片{{end}}</strong><small>{{if ge .Completed 2}}已完成{{else if eq .Completed 1}}進行中{{else}}未解鎖{{end}}</small></span>
         {{if ge .Completed 2}}{{template "icon" "check"}}{{else if eq .Completed 1}}{{template "icon" "right"}}{{else}}{{template "icon" "lock"}}{{end}}
       </button>
       <button class="chapter {{if ge .Completed 3}}done{{else if eq .Completed 2}}active{{end}}" data-dialog="chapter3">
-        <span class="ordinal">03</span><span class="chapter-copy"><strong>最後的部署</strong><small>{{if ge .Completed 3}}已完成{{else if eq .Completed 2}}進行中{{else}}未解鎖{{end}}</small></span>
+        <span class="ordinal">03</span><span class="chapter-copy"><strong>{{block "title3" .}}最後的部署{{end}}</strong><small>{{if ge .Completed 3}}已完成{{else if eq .Completed 2}}進行中{{else}}未解鎖{{end}}</small></span>
         {{if ge .Completed 3}}{{template "icon" "check"}}{{else if eq .Completed 2}}{{template "icon" "right"}}{{else}}{{template "icon" "lock"}}{{end}}
       </button>
     </div>
   </section>
 </div>
-<dialog id="chapter1" aria-labelledby="chapter1-title">
+{{block "caseDialogs" .}}<dialog id="chapter1" aria-labelledby="chapter1-title">
   {{template "close"}}<div class="overline">CHAPTER 01</div><h2 id="chapter1-title">後台草稿</h2>
   <p>你找到前任站長阿哲兩週前存的備份。文章都還在，管理員的密碼卻沒寫在交接單上。阿哲平常有寫架站筆記的習慣，先翻翻看他當初怎麼設定這個站。</p>
   <details><summary>看提示</summary><p>阿哲在<a href="/site/post/change-default-password">八月三十日的文章</a>裡寫過，他錄教學影片時怎麼填登入畫面上的兩個欄位。讀完也記得看看底下的留言。</p></details>
@@ -96,17 +96,11 @@
   <p class="quiet">這是模擬的 WordPress 站台，登入時請使用遊戲裡的資料。瀏覽器會自動存檔。如果要換電腦，可以到「遊戲進度」匯出存檔。</p>
   <button class="primary" data-close>知道了 {{template "icon" "check"}}</button>
 </dialog>
-<dialog id="submit" aria-labelledby="submit-title">
-  {{template "close"}}<div class="overline">FLAG</div><h2 id="submit-title">輸入 Flag</h2>
-  <form id="flag-form">
-    <label for="flag-input">請貼上整段 Flag，連同前後的大括號一起複製。</label>
-    <input id="flag-input" name="flag" required maxlength="256" placeholder="FLAG{…}" spellcheck="false" autocapitalize="off" autocomplete="off">
-    <div class="actions"><button class="primary" type="submit">驗證 {{template "icon" "right"}}</button><span id="flag-msg" role="status"></span></div>
-  </form>
-</dialog>
+{{end}}{{template "flagDialog" .}}
 <dialog id="progress" aria-labelledby="progress-title">
   {{template "close"}}<div class="overline">SAVE FILE</div><h2 id="progress-title">遊戲進度</h2>
   <ol id="progress-events"></ol>
+  {{block "earned" .}}{{end}}
   <div class="controls">
     <button id="undo" class="secondary" type="button">回溯一步</button>
     <button id="reset" class="secondary danger" type="button">重置進度</button>
@@ -125,7 +119,7 @@
   <p id="progress-msg" role="status"></p>
   <div class="build">StoryCTF v{{.Version}} · 模擬 WordPress</div>
 </dialog>
-{{template "footer"}}{{end}}
+{{template "footer" .}}{{end}}
 
 {{define "ending"}}{{template "head" .}}<link rel="stylesheet" href="/assets/portal.css"><script defer src="/assets/music.js"></script></head>
 <body class="portal-body ending">
@@ -142,4 +136,14 @@
     <div class="actions"><a href="/site/" class="primary">回到角落 {{template "icon" "right"}}</a><a href="/internal">重看私訊</a><a href="/">案情板</a></div>
   </footer>
 </div>
-{{template "footer"}}{{end}}
+{{template "footer" .}}{{end}}
+
+{{define "flagDialog"}}<dialog id="submit" aria-labelledby="submit-title">
+  {{template "close"}}<div class="overline">FLAG</div><h2 id="submit-title">輸入 Flag</h2>
+  <form id="flag-form">
+{{block "flagInstructions" .}}    <label for="flag-input">請貼上整段 Flag，連同前後的大括號一起複製。</label>
+{{end}}    <input id="flag-input" name="flag" required maxlength="256" placeholder="FLAG{…}" spellcheck="false" autocapitalize="off" autocomplete="off">
+    <div class="actions"><button class="primary" type="submit">驗證 {{template "icon" "right"}}</button><span id="flag-msg" role="status"></span></div>
+  </form>
+</dialog>
+{{end}}

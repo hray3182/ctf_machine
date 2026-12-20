@@ -9,3 +9,6 @@ var FS embed.FS
 
 //go:embed photos/*.webp
 var Photos embed.FS
+
+//go:embed trial/*
+var Trial embed.FS

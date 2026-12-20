@@ -1,0 +1,146 @@
+{{define "samplePrint"}}
+  <div class="print-slip">
+    <header><span>三色紙帶機　／　試印單</span><b>TEST</b></header>
+    <div class="sample-cols"><span>左</span><span>中</span><span>右</span></div>
+    <pre data-test-proof>{{.Trial.TestPrint}}</pre>
+    <footer>第六行印完就停。<br>下次換紙帶，三個讀頭都照這次的裝。</footer>
+  </div>
+{{end}}
+{{define "alarmNote"}}
+  <p>今天又讓小芸在餐廳等我了。我到的時候，她連甜點都挑好了。</p>
+  <p>鬧鐘改好了。下禮拜三一響就印相簿索引，印完馬上出門。別再坐回去改程式了。</p>
+  <a href="/wp-admin/edit.php">找那天的草稿 {{template "icon" "right"}}</a>
+{{end}}
+{{define "pressGuide"}}
+  <p>一卷紙帶配一個讀頭。裝好以後，讀頭對準哪一格，第一行就印哪個字。</p>
+  <p>每卷有六格，頭尾接成一圈。印完一行，三卷各走一格。標「＋」的從 1 走到 6，再回到 1。標「－」的倒著走，到了 1 就回到 6。</p>
+  <p>拿測試紙帶印一張，跟舊的試印單逐行對過。對上了就只換紙帶，讀頭別再動。</p>
+  <p>從第一行開始，每行由左往右抄。六行連起來就是索引編號。</p>
+{{end}}
+{{define "room"}}{{template "head" .}}
+<link rel="stylesheet" href="/trial/room.css">
+<link rel="stylesheet" href="/trial/stills.css">
+<script defer src="/trial/shell.js"></script>
+<script defer src="/trial/room-scene.js"></script>
+</head>
+<body class="room-body" data-scene="loading">
+  <header class="room-nav">
+    <div>{{template "brand"}}<span>02</span><h1>阿哲的書桌</h1></div>
+    <nav>
+      <a href="/wp-admin/edit.php">{{template "icon" "write"}} 草稿</a>
+      <button data-dialog="hints">{{template "icon" "help"}} 提示</button>
+      {{if ge .Completed 2}}<a class="room-next" href="/internal">查看回條 {{template "icon" "right"}}</a>
+      {{else}}<button class="room-next" data-dialog="submit">{{template "icon" "flag"}} 輸入 Flag</button>{{end}}
+    </nav>
+  </header>
+  <main id="study" aria-label="書桌上的電腦和紙帶機">
+    <canvas id="desk" aria-hidden="true"></canvas>
+    <div class="room-task">
+      <span>02　／　相簿索引</span>
+      <p>阿哲把讀頭拆下來清，忘了原來怎麼裝。桌上還有一張拆機前的試印單。</p>
+    </div>
+    <div class="vignette"></div>
+    <div class="room-loading" role="status">正在載入書桌……</div>
+    <div class="markers" aria-label="書桌上的物件">
+      <button class="spot" data-object="tower" aria-label="電腦主機"><span>電腦主機</span></button>
+      <button class="spot" data-object="sample" aria-label="試印單"><span>試印單</span></button>
+      <button class="spot" data-object="note" aria-label="黃色便條"><span>黃色便條</span></button>
+      <button class="spot" data-object="printer" aria-label="紙帶機"><span>紙帶機</span></button>
+      <button class="spot" data-object="photos" aria-label="軟木板上的相片"><span>軟木板上的相片</span></button>
+      <button class="spot" data-object="cup" aria-label="咖啡杯"><span>咖啡杯</span></button>
+    </div>
+  </main>
+  <footer class="room-controls">
+    <div><span class="scene-help">拖曳轉動視角，<span>滾輪可拉近。</span>點選物件即可查看。</span><span class="still-help">點選標記或從清單查看桌上的物件。</span></div>
+    <div>
+      <button class="reset-view">{{template "icon" "history"}} 重設視角</button>
+      <button type="button" class="toggle-spots" aria-pressed="true">隱藏標記</button>
+      <button type="button" data-dialog="items">{{template "icon" "grid"}} 桌上物件</button>
+    </div>
+  </footer>
+  <dialog id="items" aria-labelledby="items-title">
+    {{template "close"}}<div class="overline">02 / CORNER</div><h2 id="items-title">桌上物件</h2>
+    <div class="item-list">
+      <button data-object="tower">電腦主機 {{template "icon" "right"}}</button>
+      <button data-object="sample">試印單 {{template "icon" "right"}}</button>
+      <button data-object="note">黃色便條 {{template "icon" "right"}}</button>
+      <button data-object="printer">紙帶機 {{template "icon" "right"}}</button>
+      <button data-object="photos">軟木板上的相片 {{template "icon" "right"}}</button>
+      <button data-object="cup">咖啡杯 {{template "icon" "right"}}</button>
+    </div>
+  </dialog>
+  <dialog id="sample" class="desk-prop" aria-label="紙帶機試印單">
+    {{template "close"}}{{template "samplePrint" .}}
+    <button class="return-desk" data-close>放回桌上</button>
+  </dialog>
+  <dialog id="note" class="desk-prop" aria-labelledby="note-title">
+    {{template "close"}}<h2 id="note-title">給下禮拜三的我</h2>{{template "alarmNote"}}
+    <button class="return-desk" data-close>貼回螢幕</button>
+  </dialog>
+  <dialog id="printer" aria-labelledby="printer-title">
+    {{template "close"}}<div class="overline">R-03 / PAPER TAPE</div><h2 id="printer-title">紙帶機蓋上的說明</h2>
+    {{template "pressGuide"}}
+    <button class="secondary" data-close>闔上蓋子</button>
+  </dialog>
+  <dialog id="photos" aria-labelledby="photos-title">
+    {{template "close"}}<h2 id="photos-title">相片背後有一行字</h2>
+    <div class="pinned">
+      <figure><img src="/photos/0815-cafe-corner.webp" alt="窗邊的兩杯咖啡"><figcaption>用這張啦.jpg</figcaption></figure>
+      <figure><img src="/photos/0828-cat.webp" alt="躺在店門口的橘貓"><figcaption>404</figcaption></figure>
+    </div>
+    <p>「阿哲，你的網站再多壞幾次，我就可以幫每一隻貓取名字了。」</p>
+    <button class="secondary" data-close>把相片釘回去</button>
+  </dialog>
+  <dialog id="cup" aria-labelledby="cup-title">
+    {{template "close"}}<div class="overline">CORNER</div><h2 id="cup-title">杯底的膠帶</h2>
+    <p>杯底貼著一截紙膠帶。上頭原本寫著「阿哲」，有人用紅筆在旁邊加了一行小字。</p>
+    <p>「喝完就洗。你上次說要泡一下，結果泡到我禮拜五來。」</p>
+    <button class="secondary" data-close>把杯子放回去</button>
+  </dialog>
+  <dialog id="monitor" aria-labelledby="monitor-title">
+    {{template "close"}}<h2 id="monitor-title">螢幕還在待機</h2>
+    <p>鍵盤上的燈沒亮。右手邊那台主機的電源鍵還閃著黃光。</p>
+    <button class="secondary" data-close>回到書桌</button>
+  </dialog>
+  <dialog id="terminal" aria-labelledby="terminal-title">
+    <header class="terminal-top">
+      <h2 id="terminal-title"><i></i> CORNER <span>/ 紙帶機</span></h2>
+      <div>
+        <button class="open-notes" aria-controls="evidence" aria-expanded="false">看筆記</button>
+        <button data-popup="hints">提示</button>
+        <button class="icon-btn" aria-label="回到書桌" title="回到書桌" data-close>{{template "icon" "close"}}</button>
+      </div>
+    </header>
+    <div class="terminal-work">
+      <section class="console" aria-label="模擬終端機">
+        <div id="screen" role="log" tabindex="0" aria-label="終端機輸出"></div>
+        <form id="command-line" autocomplete="off">
+          <label for="command">press<span></span> $</label>
+          <input id="command" name="command" spellcheck="false" maxlength="100" aria-label="輸入指令" placeholder="輸入 help 查看指令" autocapitalize="off" autocorrect="off" enterkeyhint="send">
+          <button type="submit" aria-label="送出指令">↵</button>
+        </form>
+        <div class="term-actions">
+          <button data-history aria-label="上一道指令">↑ 上一筆</button>
+          <button data-show-help>help</button>
+          <button data-fill-flag disabled>填入剛印的編號 {{template "icon" "right"}}</button>
+        </div>
+      </section>
+      <aside id="evidence" hidden>
+        <header><strong>桌邊筆記</strong><button type="button" class="icon-btn" aria-label="收起筆記" data-hide-notes>{{template "icon" "close"}}</button></header>
+        <div>
+          <p class="nothing-found">你還沒拿起桌上的東西。回到書桌看看印表機和螢幕旁邊。</p>
+          <details data-found="sample" hidden open><summary>試印單</summary>{{template "samplePrint" .}}</details>
+          <details data-found="note" hidden><summary>黃色便條</summary>{{template "alarmNote"}}</details>
+          <details data-found="printer" hidden><summary>紙帶機的說明</summary>{{template "pressGuide"}}</details>
+          <label class="jot">我的筆記<textarea data-note="weave" placeholder="把你試過的參數記在這裡。" rows="3" maxlength="4096"></textarea></label>
+        </div>
+      </aside>
+    </div>
+  </dialog>
+  <div hidden id="press-batches">
+    {{with .Trial.TestTray}}{{template "batch" .}}{{end}}
+    {{range .Trial.Batches}}{{template "batch" .}}{{end}}
+  </div>
+  {{template "footer" .}}
+{{end}}
+{{define "batch"}}<span data-id="{{.ID}}" data-date="{{.Date}}" data-reels="{{index .Strips 0}}|{{index .Strips 1}}|{{index .Strips 2}}"></span>{{end}}

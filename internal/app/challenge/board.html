@@ -1,0 +1,95 @@
+{{define "edition"}}challenge{{end}}
+{{define "title1"}}修訂紀錄{{end}}
+{{define "title2"}}阿哲的書桌{{end}}
+{{define "title3"}}六張回條{{end}}
+{{define "editionTag"}}推理版 &nbsp; / &nbsp; {{end}}
+{{define "trialHead"}}
+<link rel="stylesheet" href="/trial/game.css">
+<script defer src="/trial/game.js"></script>
+{{end}}
+
+{{define "caseLead"}}
+  {{if .Restored}}
+  <p class="lead">「角落」重新上線了。<br>小芸拍的兩杯咖啡也回到了首頁。</p>
+  <a class="primary" href="/ending">重看片尾 {{template "icon" "right"}}</a><a class="aside-link" href="/site/">回到角落</a>
+  {{else if eq .Completed 3}}
+  <p class="lead">六張回條都對上了。<br>你還記得阿哲最初把哪張照片放上首頁嗎？</p>
+  <a class="primary" href="/restore">還原首頁 {{template "icon" "right"}}</a><a class="aside-link" href="/internal">回到私訊</a>
+  {{else if eq .Completed 2}}
+  <p class="lead">相簿裡夾了六張回條。<br>其中一張的日期比小芸傳訊息的日子晚了一天。</p>
+  <a class="primary" href="/internal">核對回條 {{template "icon" "right"}}</a><a class="aside-link" href="/wp-admin/upload.php">打開相簿</a>
+  {{else if eq .Completed 1}}
+  <p class="lead">索引上寫著「家裡那台」。<br>阿哲的書桌上還擺著一台舊電腦。</p>
+  <a class="primary" href="/room">去阿哲的書桌 {{template "icon" "right"}}</a><a class="aside-link" href="/wp-admin/edit.php">翻閱草稿</a>
+  {{else}}
+  <p class="lead">你剛接手「角落」，站上的文章就全不見了。<br>還好阿哲留了一份備份和一張交接單。</p>
+  <a class="primary" href="/wp-admin/revision.php">讀交接單 {{template "icon" "right"}}</a><a class="aside-link" href="/site/">翻閱舊站</a>
+  {{end}}
+{{end}}
+
+{{define "caseDialogs"}}
+<dialog id="chapter1" aria-labelledby="chapter1-title">
+  {{template "close"}}<div class="overline">01 / WORDPRESS</div><h2 id="chapter1-title">修訂紀錄</h2>
+  <p>「角落」有兩個地方放了小芸拍的照片。你要找到那兩張照片第一次上站的紀錄，拼回附件的索引編號。</p>
+  {{template "hint1"}}
+  <div class="actions"><a class="primary" href="/wp-admin/revision.php">查看修訂紀錄 {{template "icon" "right"}}</a><a href="/site/">翻閱舊站</a></div>
+</dialog>
+<dialog id="chapter2" aria-labelledby="chapter2-title">
+  {{template "close"}}<div class="overline">02 / PRINT ROOM</div><h2 id="chapter2-title">阿哲的書桌</h2>
+  {{if lt .Completed 1}}
+  <p>阿哲的交接單裡少了附件的索引編號。先把第一章的編號找回來，就能去他家看那台舊電腦。</p>
+  <button class="primary" data-dialog="chapter1">看第一章 {{template "icon" "right"}}</button>
+  {{else}}
+  <p>阿哲把三個讀頭拆下來清，忘了記它們原來怎麼裝。書桌上有一張試印單，你得靠它把相簿索引印出來。</p>
+  {{template "hint2"}}
+  <div class="actions"><a class="primary" href="/room">走到書桌前 {{template "icon" "right"}}</a><a href="/wp-admin/edit.php">草稿</a></div>
+  {{end}}
+</dialog>
+<dialog id="chapter3" aria-labelledby="chapter3-title">
+  {{template "close"}}<div class="overline">03 / RECEIPTS</div><h2 id="chapter3-title">六張回條</h2>
+  {{if lt .Completed 2}}
+  <p>最後一份手機備份還在阿哲的舊電腦裡。你得先把前面的索引讀出來。</p>
+  <button class="primary" data-dialog="chapter{{if eq .Completed 0}}1{{else}}2{{end}}">回到目前章節 {{template "icon" "right"}}</button>
+  {{else}}
+  <p>每一張回條都對應小芸傳來的一則訊息。阿哲有時隔了幾分鐘就回她，有時要等到隔天。</p>
+  {{template "hint3"}}
+  <div class="actions"><a class="primary" href="/internal">打開回條 {{template "icon" "right"}}</a><a href="/wp-admin/upload.php">相簿</a></div>
+  {{end}}
+</dialog>
+<dialog id="help" aria-labelledby="help-title">
+  {{template "close"}}<div class="overline">CORNER</div><h2 id="help-title">玩法說明</h2>
+  <p>你是剛接手部落格的管理員。先讀阿哲的交接單，依序找回附件索引、紙帶和手機備份。這三份資料各有一段編號，遊戲裡叫做 Flag。</p>
+  <p>解出編號後，按「輸入 Flag」。只要填英文字母和數字就好，大小寫都可以。每章都有三則提示，想自己試試看的話，可以先不打開。</p>
+  <p>第一章的按鍵和第三章的回條都能下載成純文字檔。第二章請在畫面裡的電腦輸入指令。整個遊戲可以離線玩。</p>
+  <p class="quiet">瀏覽器會保存通關進度。筆記、試算和終端機紀錄只留在這個瀏覽器。推理版和原版各用自己的存檔。</p>
+  <button class="primary" data-close>知道了 {{template "icon" "check"}}</button>
+</dialog>
+{{end}}
+
+{{define "flagInstructions"}}
+<label for="flag-input">請填入解出的編號，或貼上完整的 FLAG{…}。大小寫和空格不影響答案。</label>
+{{end}}
+{{define "earned"}}
+{{if .Trial.Earned}}<details class="awards"><summary>已解出的 Flag</summary>{{range .Trial.Earned}}<code>{{.}}</code>{{end}}</details>{{end}}
+{{end}}
+
+{{define "puzzleExtras"}}
+{{if ne .Page "portal"}}{{template "flagDialog" .}}{{end}}
+{{if eq .Page "portal"}}
+  {{if gt .Completed 0}}
+  <dialog id="solved" aria-label="已解開編號">
+    {{template "close"}}<div class="overline">CHAPTER 0{{.Completed}}　✓</div>
+    {{if eq .Completed 1}}<h2>找到附件索引了</h2><p>阿哲在索引的最後一欄寫了「家裡那台」。他把三卷紙帶放在主機旁邊，還留了一張試印單。</p>
+    {{else if eq .Completed 2}}<h2>紙帶接好了</h2><p>相簿裡有 17 張照片。最後一頁的袋子裡，還塞著六張回條和一張校時單。</p>
+    {{else}}<h2>回條都對上了</h2><p>現在只剩最後一道手續。你得替「角落」選回原來的首頁照片。</p>{{end}}
+    <code class="reward">{{.Trial.Latest}}</code>
+    <div class="actions"><a class="primary" href="{{if eq .Completed 1}}/room{{else if eq .Completed 2}}/internal{{else}}/restore{{end}}">{{if eq .Completed 1}}去阿哲的書桌{{else if eq .Completed 2}}打開手機備份{{else}}還原首頁{{end}} {{template "icon" "right"}}</a><button data-close>留在案情板</button></div>
+  </dialog>
+  {{end}}
+{{else if or (eq .Page "room") (eq .Page "revisions") (eq .Page "archive")}}
+  <dialog id="hints" class="puzzle-help" aria-labelledby="hint-title">
+    {{template "close"}}<div class="overline">CORNER</div><h2 id="hint-title">需要一點提示嗎？</h2>
+    {{if eq .Page "revisions"}}{{template "hint1"}}{{else if eq .Page "room"}}{{template "hint2"}}{{else}}{{template "hint3"}}{{end}}
+  </dialog>
+{{end}}
+{{end}}

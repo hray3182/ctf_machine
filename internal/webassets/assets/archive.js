@@ -9,7 +9,8 @@
   const search = $('#message-search input');
   const rows = $$('.message');
   const days = Array.from(select.options, o => Number(o.dataset.start));
-  const bookmark = 'storyctf.read.v1';
+  const challenge = document.documentElement.dataset.edition === 'challenge';
+  const bookmark = challenge ? 'corner.press.read' : 'storyctf.read.v1';
   const mobile = matchMedia('(max-width:760px)');
   const logButtons = $$('.record-row[data-jump]');
   let marked;
@@ -17,7 +18,11 @@
   let index = 0;
   let matches = [];
   let timer;
-  const normalize = s => s.normalize('NFKC').toLowerCase().replace(/\s+/g,'');
+  const normalize = s => {
+    const text = s.normalize('NFKC').toLowerCase().replace(/\s+/g,'');
+    return challenge ? text.replace(/(\d)\/(?=\d)/g, '$1-') : text;
+  };
+  if (challenge) search.placeholder = '訊息或日期時間，例如 08/15 20:31';
   const searchable = rows.map(row => normalize([
     row.dataset.time, row.querySelector('img')?.alt || '',
     row.querySelector('.words, .call, .share, .unsent')?.textContent || ''
@@ -44,7 +49,7 @@
     try { localStorage.setItem(bookmark, JSON.stringify({first, delta, highlight})); } catch { /* optional */ }
   }
   function view(name) {
-    if (name === 'log' && thread.clientHeight) {
+    if (name !== 'thread' && thread.clientHeight) {
       lastTop = thread.scrollTop;
       savePosition();
     }
@@ -59,7 +64,7 @@
   }
   function jump(n, highlight = true, delta = null) {
     if (!rows[n]) return;
-    if (workspace.dataset.view !== 'thread') view('thread');
+    if (workspace.dataset.view !== 'thread' && (!challenge || mobile.matches)) view('thread');
     const row = rows[n];
     const offset = row.getBoundingClientRect().top - thread.getBoundingClientRect().top;
     thread.scrollTop += offset + (delta ?? (highlight ? -thread.clientHeight * .37 : 0));
@@ -68,11 +73,18 @@
     lastTop = thread.scrollTop;
   }
   $$('.view-tabs button').forEach(b => b.addEventListener('click', () => view(b.dataset.view)));
+  $$('[data-open-slips]').forEach(b => b.addEventListener('click', () => view('slips')));
+  if (challenge) {
+    view(mobile.matches ? 'thread' : 'slips');
+    mobile.addEventListener('change', () => {
+      if (!mobile.matches && workspace.dataset.view === 'thread') view('slips');
+    });
+  }
   $$('[data-jump]').forEach(b => b.addEventListener('click', () => {
     const target = b.dataset.jump;
     logButtons.forEach(el => el.classList.toggle('selected', el === b));
     if (target === 'last') {
-      view('thread');
+      if (mobile.matches || !challenge) view('thread');
       mark(null);
       thread.scrollTop = thread.scrollHeight;
       lastTop = thread.scrollTop;
@@ -83,6 +95,10 @@
     view('log');
     $('.timeline').scrollTop = $('.timeline').scrollHeight;
     const next = $('[data-unlock="3"]');
+    if (!next) {
+      $('[data-open-slips]')?.focus({preventScroll:true});
+      return;
+    }
     (next.hidden ? $('.final-flag button') : next).focus({preventScroll:true});
   }));
   select.addEventListener('change', () => jump(days[select.selectedIndex], false));

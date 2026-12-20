@@ -51,7 +51,7 @@
   </aside>
 </div>
 {{end}}
-{{template "adminClose"}}{{end}}
+{{template "adminClose" .}}{{end}}
 
 {{define "uploads"}}{{template "adminOpen" .}}
 <h1>媒體庫 <small>{{len .Photos}} 張相片</small></h1>
@@ -68,14 +68,14 @@
   </button>{{end}}
 </div>
 {{template "lightbox"}}
-<dialog id="manifest" aria-labelledby="manifest-title">
+{{if .Pass}}<dialog id="manifest" aria-labelledby="manifest-title">
   {{template "close"}}
   <h2 id="manifest-title">備份明細</h2>
   <p>wp-config.php.bak　·　11/12 23:59</p>
   {{template "pass" .}}
   <p role="status" id="copy-result"></p>
   <a href="/internal" class="button button-primary">開啟還原工具 {{template "icon" "right"}}</a>
-</dialog>
+</dialog>{{end}}
 <script defer src="/assets/photos.js"></script>
 {{else}}
 <div class="notice warning">媒體庫目前沒有相片。{{if eq .Completed 0}}請先到<a href="/wp-admin/">控制台</a>驗證第一段 Flag。{{else}}<a href="/wp-admin/options-general.php?page=corner-backup">回到 Corner Backup 尋找備份</a>{{end}}</div>
@@ -88,7 +88,7 @@
   </div>
 </section>
 {{end}}
-{{template "adminClose"}}{{end}}
+{{template "adminClose" .}}{{end}}
 
 {{define "restore"}}{{template "head" .}}<link rel="stylesheet" href="/assets/admin.css">
 </head><body class="wp-admin restore">
@@ -112,4 +112,4 @@
       </form>
     </div>
   </section>
-</main>{{template "footer"}}{{end}}
+</main>{{template "footer" .}}{{end}}

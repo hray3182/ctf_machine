@@ -1,0 +1,78 @@
+{{define "adminTitle"}}修訂紀錄{{end}}
+{{define "relatedLinks"}}<a href="/wp-admin/revision.php">回到修訂紀錄 {{template "icon" "right"}}</a>{{if .HasArchive}}<a href="/internal">回到私訊 {{template "icon" "right"}}</a>{{end}}{{end}}
+{{define "siteNotes"}}<nav aria-label="站長筆記">
+  <h2>站長筆記</h2>
+  <a href="/site/post/about">關於這裡</a>
+  <a href="/site/post/cat-404">找不到網頁的時候，會看到巷口那隻貓</a>
+  <a href="/site/post/paper-tape">爸留給我的那台印表機</a>
+  <a href="/site/post/photo-pockets">照片背面的號碼</a>
+</nav>{{end}}
+{{define "adminNav"}}
+<header id="wpadminbar">
+  <div><a href="/site/">{{template "icon" "home"}} 角落</a><a href="/">案情板</a>{{template "progress-link" .}}</div>
+  <div>{{if eq .Page "revisions"}}<button data-dialog="hints">看提示</button>{{end}}<button data-dialog="submit">{{template "icon" "flag"}} 輸入 Flag</button></div>
+</header>
+<nav class="admin-menu" aria-label="後台選單">
+  <a href="/wp-admin/revision.php" {{if eq .Page "revisions"}}aria-current="page"{{end}}>{{template "icon" "history"}} 修訂紀錄</a>
+  <a href="/site/">{{template "icon" "grid"}} 文章</a>
+  <a href="/wp-admin/edit.php" {{if eq .Page "drafts"}}aria-current="page"{{end}}>{{template "icon" "write"}} 草稿</a>
+  {{if ge .Completed 1}}<a href="/room">{{template "icon" "archive"}} 書桌</a>{{end}}
+  {{if ge .Completed 2}}<a href="/wp-admin/upload.php" {{if eq .Page "uploads"}}aria-current="page"{{end}}>{{template "icon" "image"}} 相簿</a>
+  <a href="/internal">{{template "icon" "calendar"}} 回條</a>{{end}}
+</nav>
+{{end}}
+{{define "draftNext"}}
+<a class="button button-primary" href="{{if ge .Completed 1}}/room{{else}}/wp-admin/revision.php{{end}}">{{if ge .Completed 1}}回到書桌{{else}}回到修訂紀錄{{end}} {{template "icon" "right"}}</a>
+{{end}}
+
+{{define "revisions"}}{{template "adminOpen" .}}
+<h1>修訂紀錄 <small>附件代稱</small></h1>
+<section class="notice assignment">
+  <div><strong>交接單　／　阿哲</strong>
+  <p>「她幫我取過兩個名字。一個掛在每一頁的最上面，另一個要把網址打錯才看得到。」</p>
+  <p>這兩張照片第一次放上網站時，我把索引編號夾在附件代稱裡，發表前又刪掉了。我刪一個字就抄一個，先用上站比較早的那張。紙條弄丟了，還好編輯器有留按鍵紀錄。</p></div>
+  <aside>
+    {{if eq .Completed 0}}<button class="button button-primary" data-dialog="submit">輸入 Flag {{template "icon" "right"}}</button>
+    {{else}}<a class="button button-primary" href="/room">去阿哲的書桌 {{template "icon" "right"}}</a>{{end}}
+    <a href="/site/">翻閱舊站文章</a>
+  </aside>
+</section>
+<div class="revision-grid">
+  <section class="card rev-list">
+    <h2>歷次修改 <span>共 {{len .Trial.Revisions}} 份</span></h2>
+    <div aria-label="選擇修訂紀錄">{{range $i,$r:=.Trial.Revisions}}
+      <button type="button" data-rev="{{.ID}}" aria-pressed="{{if eq $i 0}}true{{else}}false{{end}}">
+        <time>{{slice .Date 5}}</time><span>{{.Caption}}</span><small>{{.ID}}</small>
+      </button>
+    {{end}}</div>
+    <button class="rev-download" data-download="revisions">{{template "icon" "file"}} 下載按鍵紀錄 .txt</button>
+  </section>
+  <div>
+    {{range $i,$r:=.Trial.Revisions}}
+    <section class="card proof" id="proof-{{.ID}}" data-id="{{.ID}}" data-date="{{.Date}}" {{if gt $i 0}}hidden{{end}}>
+      <h2>{{.Caption}} <a href="/site/post/{{.Slug}}">查看相關文章 {{template "icon" "forward"}}</a></h2>
+      <div class="proof-body">
+        <div class="filename before"><small>修改前</small><code>{{.Before}}</code></div>
+        <div class="filename after"><small>發表時</small><code>{{.After}}</code></div>
+        <h3>按鍵紀錄</h3>
+        <div class="key-tape">{{range .Keys}}<kbd>{{.}}</kbd> {{end}}</div>
+      </div>
+    </section>
+    {{end}}
+    <section class="card pad">
+      <h2>試算區 <button type="button" data-reset-line>重設這一筆</button></h2>
+      <div class="inside">
+        <p>游標從最左邊出發，箭頭旁的數字是要走的格數。Home 跳到開頭，End 跳到結尾。BS 刪左邊的字，Del 刪右邊的字。</p>
+        <div class="play-line" tabindex="0" role="group" aria-label="試算字串，可以用方向鍵移動，用 Backspace 或 Delete 刪字。"><span class="edit-left"></span><i></i><span class="edit-right"></span></div>
+        <div class="type-buttons" role="group" aria-label="移動游標或刪字">
+          <button data-edit="home">Home</button><button data-edit="left" aria-label="向左一格">←</button>
+          <button data-edit="right" aria-label="向右一格">→</button><button data-edit="end">End</button>
+          <button data-edit="bs">BS</button><button data-edit="del">Del</button><button data-edit="undo">復原</button>
+        </div>
+        <output id="cursor-status" aria-live="polite"></output>
+        <label class="jot">手邊筆記<textarea data-note="revision-notes" placeholder="可以把每次刪掉的字記在這裡。" rows="2" maxlength="4096"></textarea></label>
+      </div>
+    </section>
+  </div>
+</div>
+{{template "adminClose" .}}{{end}}

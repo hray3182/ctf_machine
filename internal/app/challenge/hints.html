@@ -1,0 +1,24 @@
+{{define "hint1"}}
+<details class="tier"><summary>提示一　她取過哪兩個名字？</summary>
+<p>阿哲在〈關於這裡〉談過站名。另一次取名字，他特地寫了一篇日記，還放了連結讓讀者去看。</p></details>
+<details class="tier"><summary>提示二　同一張照片用過好幾次</summary>
+<p>找出首頁和 404 頁面第一次用上小芸照片的日期。十一月那次，阿哲只改了照片在手機上顯示的範圍。</p></details>
+<details class="tier"><summary>提示三　怎麼讀按鍵？</summary>
+<p>拿 ABCDE 試試看。從最左邊往右走兩格，游標會停在 B 和 C 中間。按 BS 會刪掉 B，接著按 DEL 會刪掉 C。你要記下的就是 BC。兩份紀錄各有五個字元，照日期從早到晚接起來。</p></details>
+{{end}}
+{{define "hint2"}}
+<details class="tier"><summary>提示一　他把時間改到幾點？</summary>
+<p>看桌上的便條，再回到草稿找阿哲遲到的那一晚。注意他寫這篇草稿的日期和最後一句。下一個星期三才是他要試印的日子。</p></details>
+<details class="tier"><summary>提示二　如何知道三卷的先後？</summary>
+<p>在終端機輸入 <code>load TEST</code>，和書桌上的試印單對照。第一組的三個字元，各自出自哪一卷、哪一格？第二組的同一欄，能告訴你紙帶往哪個方向走。</p></details>
+<details class="tier"><summary>提示三　先讓機器印出相同的樣張</summary>
+<p>拿第一欄來說，數字 4 在 B 卷的第四格，下一行變成 5，所以第一個參數是 <code>B4+</code>。找出另外兩欄的規律。等你能印出一樣的樣張，換成正確批次，再用同一組參數印一次。</p></details>
+{{end}}
+{{define "hint3"}}
+<details class="tier"><summary>提示一　印表機的鐘差了多少？</summary>
+<p>校時單上有兩個時間。阿哲在備註裡寫的是小芸來找他的時刻。你要比對的是他把備註存進部署紀錄的時刻。印表機一直都差這麼多。</p></details>
+<details class="tier"><summary>提示二　哪一則算回覆？</summary>
+<p>把回條時間換回手機的時間，找到小芸在那一分鐘傳的文字。接著往下找阿哲打的第一句話。小芸後來追加的訊息不會讓計時重新開始。過了午夜，記得換日期查部署紀錄。</p></details>
+<details class="tier"><summary>提示三　拿假資料算一張</summary>
+<p>假設小芸在 23:56 傳訊息，阿哲隔天 00:09 回她，這段時間是 13 分鐘。若回覆當天網站在 20:14 更新，先從 00 順時針走 14 格，再走 13 格。整圈有 12 格，走完會停在 03。抄下那格的兩個字元，六張都算完後再按收訊時間排序。</p></details>
+{{end}}

@@ -17,12 +17,12 @@
   </form>
   <a href="/site/post/change-default-password">阿哲的登入筆記</a>
   <div class="login-links"><a href="/site/">{{template "icon" "left"}} 回到角落</a><a href="/">案情板</a></div>
-</main>{{template "footer"}}{{end}}
+</main>{{template "footer" .}}{{end}}
 
 {{define "adminOpen"}}{{template "head" .}}
 <link rel="stylesheet" href="/assets/admin.css">
 </head><body class="wp-admin">
-<header id="wpadminbar">
+{{block "adminNav" .}}<header id="wpadminbar">
   <div><a href="/site/">{{template "icon" "home"}} 角落</a><a href="/">案情板</a>{{template "progress-link" .}}</div>
   <div><span>你好，admin</span><a href="/wp-logout.php">登出</a></div>
 </header>
@@ -33,9 +33,9 @@
   <a href="/wp-admin/plugins.php" {{if eq .Page "plugins"}}aria-current="page"{{end}}>{{template "icon" "plug"}} 外掛</a>
   <a href="/wp-admin/options-general.php?page=corner-backup" {{if eq .Page "plugin"}}aria-current="page"{{end}}>{{template "icon" "archive"}}<span>Corner Backup</span></a>
 </nav>
-<main class="wpcontent"><div class="wrap">
+{{end}}<main class="wpcontent"><div class="wrap">
 {{end}}
-{{define "adminClose"}}<footer class="wpfoot">角落 &nbsp; / &nbsp; WordPress 備份預覽</footer></div></main>{{template "footer"}}{{end}}
+{{define "adminClose"}}<footer class="wpfoot">角落 &nbsp; / &nbsp; WordPress 備份預覽</footer></div></main>{{template "footer" .}}{{end}}
 
 {{define "dashboard"}}{{template "adminOpen" .}}
 <h1>控制台</h1>
@@ -70,7 +70,7 @@
       </ul>
     </section>
   </div>
-</div>{{template "adminClose"}}{{end}}
+</div>{{template "adminClose" .}}{{end}}
 
 {{define "draftBody"}}
 {{if .Opening}}<p>{{.Opening}}</p>{{end}}
@@ -97,11 +97,11 @@
       {{if $.HasArchive}}<a class="context" href="/internal#{{$.Archive.DraftAnchor $draft}}">回到這段私訊 {{template "icon" "right"}}</a>{{end}}
     </article>
     {{end}}
-    {{if ge .Completed 1}}<a class="button button-primary" href="/wp-admin/options-general.php?page=corner-backup">前往 Corner Backup {{template "icon" "right"}}</a>
+{{block "draftNext" .}}    {{if ge .Completed 1}}<a class="button button-primary" href="/wp-admin/options-general.php?page=corner-backup">前往 Corner Backup {{template "icon" "right"}}</a>
     {{else}}<a class="button" href="/wp-admin/">回控制台驗證第一段 Flag</a>{{end}}
-  </section>
+{{end}}  </section>
 </div>
-{{template "adminClose"}}{{end}}
+{{template "adminClose" .}}{{end}}
 
 {{define "plugins"}}{{template "adminOpen" .}}
 <h1>外掛</h1>
@@ -110,4 +110,4 @@
   <div class="inside"><div>{{template "icon" "archive"}} <strong>Corner Backup</strong>　0.3
   <p>這套外掛由阿哲開發，每天晚上 11 點 59 分會另外儲存一份站台設定。</p></div>
   <a class="button" href="/wp-admin/options-general.php?page=corner-backup">設定</a></div>
-</div>{{template "adminClose"}}{{end}}
+</div>{{template "adminClose" .}}{{end}}

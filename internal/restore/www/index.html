@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"
+    />
+    <meta name="theme-color" content="#112327" />
+    <title>角落 · 上線前健檢</title>
+    <link rel="icon" href="/assets/corner.svg" />
+    <link rel="preload" href="/assets/corner-serif.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/computer.css" />
+    <link rel="stylesheet" href="/stills.css" />
+    <script type="module" src="/main.js"></script>
+  </head>
+  <body data-scene="still" data-focus="desk" data-stage="empty" data-mode="intro">
+    <main id="room" aria-label="阿哲的書桌">
+      <div id="still"></div>
+      <canvas id="scene" aria-label="拖曳旋轉書桌，滾輪拉近"></canvas>
+      <div id="markers"></div>
+      <div class="shade"></div>
+    </main>
+    <section id="intro" aria-labelledby="title">
+      <div class="intro-brand">
+        <span class="eyebrow"><i></i> CORNER　/　01</span>
+        <h1 id="title">角落</h1>
+        <h2>上線前健檢</h2>
+        <p><time>2023.11.26</time><b></b>03:18 AM</p>
+      </div>
+      <section id="letter" class="letter">
+        <header>
+          <span class="avatar"></span>
+          <div><b>阿哲</b><small>室友　·　今天凌晨 3:18</small></div>
+          <i data-i="chat"></i>
+        </header>
+        <div class="bubbles">
+          <p>欸 你睡了嗎</p>
+          <p>剛把部落格搬上新主機<br />明天切 DNS 前想先測一下</p>
+          <p>首頁我先放了維修公告跟舊裁圖<br />你幫我從外面試打看看有沒有漏關的洞</p>
+          <p>桌上那台直接開就好<br />也幫我測還原 API 能不能拉回 11/12 的快照</p>
+          <p>踩到的洞留個紀錄給我<br />明天一起修完再正式上線</p>
+        </div>
+        <button class="cta" data-act="begin" disabled>我幫你看一下 <i data-i="send"></i></button>
+      </section>
+      <div class="opening-caption">單人解謎　 /　 進度存在本機伺服器</div>
+    </section>
+    <div id="hud" hidden>
+      <header id="bar">
+        <button class="wordmark" data-open="desk" title="回到書桌"><i data-i="cup"></i>角落</button>
+        <button id="goal" data-act="request" title="查看阿哲的委託">
+          <span></span><i data-i="next"></i>
+        </button>
+        <div class="bar-buttons">
+          <button data-act="hints" title="提示" aria-label="提示">
+            <i data-i="lamp"></i><span>提示</span>
+          </button>
+          <button data-act="options" title="選單" aria-label="選單"><i data-i="menu"></i></button>
+        </div>
+      </header>
+      <div id="workspace">
+        <section class="pane" id="monitor" hidden aria-label="電腦螢幕">
+          <header class="window-head">
+            <button data-act="close-panel" aria-label="關閉電腦視窗" title="關閉">
+              <i data-i="close"></i>
+            </button>
+            <div class="tabs">
+              <button data-wp="admin" hidden><span class="logo-w">W</span> WordPress</button>
+              <button data-wp="site"><i data-i="globe"></i>角落</button>
+            </div>
+            <button data-act="split" title="並排查看手機" aria-label="並排查看手機">
+              <i data-i="phone"></i>
+            </button>
+          </header>
+          <iframe id="wp" class="site" title="WordPress 後台" hidden></iframe>
+          <iframe id="web" class="site" src="/browser?path=/" title="電腦版網站" hidden></iframe>
+        </section>
+        <section class="pane" id="tower" hidden aria-label="還原主機">
+          <header class="window-head">
+            <button data-act="close-panel" title="關閉" aria-label="關閉主機視窗">
+              <i data-i="close"></i>
+            </button>
+            <div class="tabs">
+              <button data-pc="terminal"><i data-i="terminal"></i>終端機</button>
+              <button data-pc="requests"><i data-i="send"></i>請求</button>
+            </div>
+            <button data-act="split" aria-label="並排查看手機" title="並排查看手機">
+              <i data-i="phone"></i>
+            </button>
+          </header>
+          <section id="terminal">
+            <div id="console" tabindex="0">
+              <div class="ascii">CORNER　 /　 WEB-01 <span>● LOCAL</span></div>
+              <div class="terminal-help">
+                工作目錄　<span>~/corner</span><br />輸入 <b>help</b> 查看指令。按 Tab 自動補齊檔名。
+              </div>
+              <div id="lines" role="log" aria-live="polite"></div>
+              <form id="prompt">
+                <label for="cmd">owen@corner:~/corner$</label
+                ><input
+                  id="cmd"
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  enterkeyhint="go"
+                  maxlength="300"
+                /><button tabindex="-1" title="送出指令" aria-label="送出指令"><i data-i="enter"></i></button>
+              </form>
+            </div>
+            <footer id="shell-tools"></footer>
+          </section>
+          <section id="requests" aria-label="HTTP 請求工具" hidden></section>
+        </section>
+        <aside id="phone" hidden aria-label="阿哲的舊手機">
+          <iframe src="/phone/" title="阿哲的舊手機" id="handset"></iframe>
+          <button data-act="close-phone" title="放下手機" aria-label="放下手機">
+            <i data-i="close"></i>
+          </button>
+        </aside>
+      </div>
+      <div id="look">
+        <button data-act="reset-view" title="視角歸位" aria-label="視角歸位"><i data-i="focus"></i></button
+        ><span>拖曳轉動視角</span>
+      </div>
+      <section id="scratchpad" hidden aria-label="筆記本">
+        <header class="pad-head">
+          <div class="pad-title"><i data-i="note"></i><b>筆記本</b><span>自動存檔</span></div>
+          <div class="pad-actions">
+            <button type="button" data-act="pad-copy" title="複製全部"><i data-i="copy"></i>複製</button>
+            <button type="button" data-act="pad-clear" title="清空筆記">清空</button>
+            <button type="button" data-act="pad-close" title="收合" aria-label="收合筆記本">
+              <i data-i="close"></i>
+            </button>
+          </div>
+        </header>
+        <textarea
+          id="pad-text"
+          rows="7"
+          spellcheck="false"
+          placeholder="把找到的路徑、帳號、密碼、JWT 或草稿暫存在這裡…"
+        ></textarea>
+      </section>
+      <nav id="dock" aria-label="切換物件">
+        <button data-open="desk"><i data-i="desk"></i>書桌</button>
+        <button data-open="monitor"><i data-i="monitor"></i>螢幕</button>
+        <button data-open="phone"><i data-i="phone"></i>手機</button>
+        <button data-open="tower"><i data-i="terminal"></i>主機</button>
+        <button data-act="request"><i data-i="chat"></i>來訊</button>
+        <button data-act="notes" aria-pressed="false"><i data-i="note"></i>筆記</button>
+      </nav>
+      <div id="case-note" hidden></div>
+    </div>
+    <dialog id="pop"></dialog>
+    <div id="toast" role="status" hidden></div>
+    <div id="fault" hidden role="alert"></div>
+    <noscript>這個遊戲需要 JavaScript 才能執行。</noscript>
+  </body>
+</html>

@@ -22,7 +22,7 @@
     <a href="/wp-admin/upload.php#manifest">查看備份明細</a></div>
   </form>
   {{end}}
-</main>{{template "footer"}}{{end}}
+</main>{{template "footer" .}}{{end}}
 
 {{define "archive"}}{{template "head" .}}
 <link rel="stylesheet" href="/assets/archive.css">
@@ -34,9 +34,11 @@
 <main class="archive">
   <div class="archive-heading">
     <h1>還原預覽</h1><span>阿哲的手機　/　2023.07.08 — 11.12</span>
+    {{block "logTools" .}}{{end}}
     <div class="view-tabs">
       <button type="button" aria-pressed="true" data-view="thread">私訊</button>
       <button type="button" aria-pressed="false" data-view="log">部署紀錄</button>
+      {{block "slipTab" .}}{{end}}
     </div>
   </div>
   <div class="workspace" data-view="thread">
@@ -101,7 +103,7 @@
             <span class="log-event">{{.What}}{{if .Note}}<small>{{.Note}}</small>{{end}}</span>
             {{if ge $match 0}}{{template "icon" "forward"}}</button>{{else}}</div>{{end}}
         {{end}}
-        <div class="final-flag">
+{{block "logAction" .}}        <div class="final-flag">
           <code class="flag">{{.Flag3}}</code>
           <div class="actions">
             <button class="primary" data-verify-flag="{{.Flag3}}" data-num="3">驗證第三段 Flag</button>
@@ -109,9 +111,10 @@
             <a href="{{if .Restored}}/ending{{else}}/restore{{end}}" class="inline-link" data-unlock="3" {{if lt .Completed 3}}hidden{{end}}>{{if .Restored}}重看片尾{{else}}還原首頁{{end}} {{template "icon" "right"}}</a>
           </div>
         </div>
-      </div>
+{{end}}      </div>
     </section>
+    {{block "slipPanel" .}}{{end}}
   </div>
 </main>
 {{template "lightbox"}}
-{{template "footer"}}{{end}}
+{{template "footer" .}}{{end}}

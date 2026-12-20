@@ -1,0 +1,7 @@
+.tagline {
+  font: 600 15px/1.7 ui-monospace, Consolas, monospace;
+  color: #886746;
+  margin: 12px 0 6px;
+}
+.back { padding: 22px 0 8px; font-size: 14px; }
+.back a { color: var(--warm); }

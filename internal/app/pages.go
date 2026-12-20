@@ -3,7 +3,6 @@ package app
 import (
 	"crypto/subtle"
 	"encoding/json"
-	"html/template"
 	"log"
 	"net/http"
 	"os"
@@ -17,6 +16,7 @@ import (
 )
 
 type pageData struct {
+	Trial                        *challengeData
 	Title, Version, Page, Save   string
 	Completed                    int
 	Restored, Admin, HasArchive  bool
@@ -47,6 +47,12 @@ func (a *App) renderStatus(w http.ResponseWriter, r *http.Request, status int, n
 	data.Restored = st.Restored
 	data.HasArchive = st.HasArchive()
 	data.Admin = a.isAdmin(r)
+	if a.book != nil {
+		data.Admin = true
+		data.HasArchive = data.Completed >= 2
+		data.Trial = challengePage(a.book, name, data.Completed)
+		data.Version += " · 推理版"
+	}
 	if len(st.Events) != 0 {
 		if blob, err := progress.Sign(a.key, st); err == nil {
 			encoded, _ := json.Marshal(blob)
@@ -55,12 +61,12 @@ func (a *App) renderStatus(w http.ResponseWriter, r *http.Request, status int, n
 	}
 	t := a.tmpl
 	if a.cfg.Dev {
-		live, err := template.ParseGlob("internal/app/views/*.html")
+		live, err := newTemplates(a.cfg.Challenge, true)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
-		t = &templates{live}
+		t = live
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(status)
@@ -108,11 +114,11 @@ func (a *App) handleBackupDownload(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *App) handleSite(w http.ResponseWriter, r *http.Request) {
-	a.render(w, r, "site", pageData{Title: "角落", Posts: posts})
+	a.render(w, r, "site", pageData{Title: "角落", Posts: a.publicPosts()})
 }
 
 func (a *App) handlePost(w http.ResponseWriter, r *http.Request) {
-	p, ok := findPost(r.PathValue("slug"))
+	p, ok := a.findPost(r.PathValue("slug"))
 	if !ok {
 		a.handleNotFound(w, r)
 		return

@@ -1,0 +1,14 @@
+{
+  "name": "corner-room",
+  "private": true,
+  "scripts": {
+    "build:play": "esbuild restore/scene.js --bundle --minify --legal-comments=none --format=iife --target=es2020 --outfile=../../internal/restore/www/scene.js",
+    "build:book": "esbuild book/main.js --bundle --minify --legal-comments=none --format=iife --target=es2020 --outfile=../../internal/book/www/book.js",
+    "build": "esbuild scene.js --bundle --minify --legal-comments=none --format=iife --target=es2020 --outfile=../../internal/webassets/trial/room-scene.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.2",
+    "jose": "6.3.1",
+    "three": "0.182.0"
+  }
+}

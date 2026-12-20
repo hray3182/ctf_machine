@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#172526" />
+    <meta name="color-scheme" content="light" />
+    <title>角落 · 阿哲的手機</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='0' y='0' width='32' height='32' rx='7' fill='%23173e38'/%3E%3Cpath d='M4 13h18v5a9 9 0 0 1-18 0ZM22 15h2a4 4 0 1 1 0 8h-4M10 9Q7 7 10 4M16 9Q13 7 16 4' stroke-width='2' stroke='%23f9db93' fill='none'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="workbench">
+      <section class="device" aria-label="阿哲的手機">
+        <div class="hardware" aria-hidden="true"><i></i><i></i><i></i></div>
+        <button id="switch" data-act="lock" title="鎖定螢幕" aria-label="鎖定螢幕"></button>
+        <div class="screen">
+          <div class="status">
+            <time id="clock">23:59</time>
+            <span class="sensor"></span>
+            <span class="power" aria-label="離線，電量 62%"><i data-icon="airplane"></i><b>62</b></span>
+          </div>
+          <div id="apps">
+            <section class="scene messenger" data-app="chat" aria-label="阿哲和小芸的私訊">
+              <header class="app-head">
+                <button data-act="profile" class="person" aria-label="小芸的聯絡資料">
+                  <span class="avatar"></span><b>小芸</b><i data-icon="more"></i>
+                </button>
+                <div class="chat-tools">
+                  <button data-act="search" class="icon" aria-label="搜尋私訊" title="搜尋私訊">
+                    <i data-icon="search"></i>
+                  </button>
+                  <button data-act="dates" class="icon" aria-label="依日期查看" title="依日期查看">
+                    <i data-icon="calendar"></i>
+                  </button>
+                  <button data-act="replay" class="replay-button" title="重播這一天的對話">
+                    <i data-icon="play"></i>重播
+                  </button>
+                </div>
+              </header>
+              <div class="reader">
+                <div
+                  id="thread"
+                  class="scroll transcript"
+                  tabindex="0"
+                  role="region"
+                  aria-label="私訊紀錄"
+                ></div>
+                <div class="date-track">
+                  <button id="dateChip" data-act="dates" class="float-date" aria-label="選擇日期"></button>
+                  <button id="latest" data-act="latest" title="最新訊息" aria-label="移到最新訊息" hidden>
+                    <i data-icon="down"></i>最新
+                  </button>
+                </div>
+              </div>
+              <div class="findbar" id="findbar" hidden>
+                <button data-act="results"><i data-icon="list"></i><span id="counter"></span></button>
+                <button data-act="earlier" class="icon" aria-label="上一筆"><i data-icon="up"></i></button>
+                <button data-act="later" class="icon" aria-label="下一筆"><i data-icon="down"></i></button>
+                <button data-act="done" class="icon" aria-label="結束搜尋"><i data-icon="x"></i></button>
+              </div>
+            </section>
+            <section class="scene" data-app="album" aria-label="聊天相簿" hidden>
+              <header class="simple">
+                <h2>相簿</h2>
+                <span>和小芸分享的相片</span>
+              </header>
+              <div class="scroll gallery" id="album"></div>
+            </section>
+            <section class="scene" data-app="calls" aria-label="通話紀錄" hidden>
+              <header class="simple">
+                <h2>通話</h2>
+                <span>和小芸的通話紀錄</span>
+              </header>
+              <div class="scroll" id="calls"></div>
+            </section>
+            <section class="scene" data-app="web" aria-label="手機瀏覽器" hidden>
+              <iframe id="small" title="手機版網站" src="/browser?path=/"></iframe>
+            </section>
+          </div>
+          <nav id="dock" aria-label="切換 App"></nav>
+          <div id="home" hidden></div>
+          <div id="locked" hidden></div>
+          <div id="gestureArea">
+            <button id="gesture" data-act="home" title="主畫面" aria-label="主畫面"></button>
+          </div>
+          <section id="overlay" role="dialog" aria-modal="false" tabindex="-1" hidden></section>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

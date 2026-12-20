@@ -3,3 +3,4 @@ storyctf.exe
 dist/
 internal/app/testdata/node_modules/
 *.log
+tools/room/node_modules/

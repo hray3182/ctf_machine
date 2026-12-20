@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>有來有回　｜　角落</title>
+<style>
+* {box-sizing:border-box}
+:root {
+  color-scheme:light;
+  --ink:#202f30; --grey:#656863; --line:#d7d0bf; --stock:#fffdf7;
+  --serif:Georgia,"Noto Serif CJK TC","Songti TC",serif;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+}
+body {margin:0; color:var(--ink); background:#f5f1e7; font:16px/1.7 system-ui,"Noto Sans CJK TC",sans-serif}
+.mast {border-bottom:1px solid var(--line); background:var(--stock)}
+header, main {margin:auto; width:min(92%,1040px)}
+header, .row, .tabs, .brand, .sign {display:flex; align-items:center; gap:12px}
+header {height:74px;justify-content:space-between}
+.brand {font:700 22px var(--serif);letter-spacing:.08em}
+.sign {font:13px var(--mono);letter-spacing:.04em;color:var(--grey)}
+.mark {width:31px; color:#925432}
+.brand small{font:13px var(--mono);letter-spacing:.18em}
+.intro {display:flex; justify-content:space-between; align-items:flex-end; gap:20px; margin:43px 0 24px}
+h1,h2,p {margin:0}
+h1 {font:600 clamp(32px,5vw,52px)/1.32 var(--serif); letter-spacing:.1em}
+.intro p {color:var(--grey);margin-top:8px}
+input[name="face"] {position:absolute;opacity:0;width:1px;height:1px}
+.tabs {border:1px solid #bab29d; background:var(--stock); gap:0; padding:4px; border-radius:9px;white-space:nowrap}
+.tabs label {cursor:pointer; line-height:1; padding:13px 18px; border-radius:6px; font-size:15px}
+#screen:checked~main [for=screen], #paper:checked~main [for=paper] {background:#214d47; color:#fff}
+#screen:focus-visible~main [for=screen], #paper:focus-visible~main [for=paper],button:focus-visible {outline:3px solid #c5873c;outline-offset:2px}
+.pages {display:grid; grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+article {--accent:#9e4f2d;--tint:#f7dfc1;background:var(--stock); border:1px solid #dcd3bf; border-radius:4px;box-shadow:1px 6px 15px #6748310c;overflow:hidden;break-inside:avoid}
+article:nth-child(2){--accent:#176258;--tint:#cde0d4}
+article:nth-child(3){--accent:#684c79;--tint:#e7d9e9}
+.entry {background:var(--tint);padding:22px;color:var(--accent);position:relative}
+.entry .row {justify-content:space-between}
+time {font:600 16px var(--mono);letter-spacing:.07em}
+.entry svg {width:85px;height:70px;position:absolute;right:12px;bottom:9px}
+.entry h2 {font:600 26px/1.6 var(--serif);letter-spacing:.08em;margin-top:32px}
+.thread {padding:19px 21px 21px}
+.author {color:var(--grey);font:13px/1.6 var(--mono)}
+.thread p {font:600 21px/1.5 var(--serif);margin-top:6px}
+.stub {position:relative; border-top:2px dashed var(--line);padding:16px 20px 18px}
+.stub:before,.stub:after {width:18px;height:18px;background:#f5f1e7;border-radius:50%;content:"";position:absolute;top:-10px}
+.stub:before {left:-10px}
+.stub:after {right:-10px}
+.strip {display:flex;align-items:center;height:51px;gap:1px;margin-top:3px;direction:ltr}
+.strip data {display:flex;justify-content:center;align-items:center;flex:1 0 0;min-width:0;
+  order:calc(var(--on-paper,0) * var(--slot));color:var(--accent); font:600 17px var(--serif)}
+.strip data:before {content:"";display:var(--on-screen,block);width:62%;border-left:2px solid currentColor;border-right:4px solid currentColor;height:var(--height)}
+.strip span,.paper {display:var(--reveal,none)}
+.screen {display:var(--on-screen,block)}
+.stub .author {color:var(--accent)}
+#paper:checked~main {--on-paper:1; --reveal:block; --on-screen:none}
+#paper:checked~main .pages {filter:drop-shadow(0 4px 4px #724e3014)}
+footer {margin:28px 0 45px;padding-top:21px;border-top:1px solid var(--line);display:flex;gap:18px;align-items:center;justify-content:space-between}
+footer .row {flex-wrap:wrap}
+footer strong{font:600 15px var(--mono)}
+footer p {color:var(--grey);font-size:14px;margin-top:4px}
+button {background:var(--ink);color:#fff;border:0;padding:13px 17px;font:600 14px/1.4 system-ui,sans-serif;cursor:pointer;border-radius:7px;white-space:nowrap}
+details {max-width:56ch;margin:5px 0 0;font-size:14px;color:var(--grey)}
+summary {cursor:pointer;color:#275a52}
+details p {margin:7px 0 0}
+code {font:14px var(--mono);color:var(--ink)}
+button:hover{background:#2c5d54}
+button:disabled{opacity:.6}
+#status {max-width:38ch;font:14px/1.65 system-ui;color:#295c55;overflow-wrap:anywhere}
+#status.bad {color:#963c20}
+@media(max-width:900px) {
+  header,main{max-width:650px}
+  .pages{grid-template-columns:1fr}
+  .entry {padding:15px 20px}
+  .entry h2{margin-top:10px}
+  .entry svg{bottom:2px;right:48px}
+  .thread,.stub{padding:13px 20px}
+  .strip {max-width:400px}
+  .intro,footer {align-items:flex-start;flex-direction:column;margin-top:24px;gap:13px}
+  .sign{font-size:12px}
+  .sign span{display:none}
+}
+@media(max-width:420px) {
+  .brand small {display:none}
+  .entry svg {width:60px}
+  .strip data {font-size:15px}
+}
+@page { size:A4; margin:14mm }
+@media print {
+  body {--on-paper:1;--on-screen:none;--reveal:block; background:white;font-size:11pt; print-color-adjust:exact}
+  header,main{width:100%;max-width:none}
+  header{height:13mm}
+  .tabs,footer,.intro p {display:none}
+  .intro {margin:4mm 0}
+  h1{font-size:22pt}
+  .pages {display:grid;grid-template-columns:1fr;gap:5mm;filter:none!important}
+  article{display:grid;grid-template-columns:31% 69%;box-shadow:none}
+  .entry {grid-row:span 2;padding:5mm}
+  .entry h2{margin-top:4mm}
+  .entry svg{right:3mm;bottom:2mm;width:21mm}
+  .thread,.stub{padding:3mm 5mm}
+  .strip {height:10mm;max-width:none}
+  .strip data{font-size:14pt}
+}
+</style>
+<script id="job" type="application/json">{{.Job}}</script>
+<script defer src="./starter.js"></script>
+</head>
+<body>
+<div class="mast">
+<header>
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 13h21v5a10.5 10.5 0 0 1-21 0ZM25 15h2a4 4 0 0 1 0 8h-3M3 31h24M10 9c3-3-3-4 0-7M16 9c3-3-3-4 0-7"/></svg>
+    角落 <small>CORNER</small>
+  </div>
+  <div class="sign"><span>WordPress　/　文章校樣</span> R–03　{{.ID}}</div>
+</header>
+</div>
+<input type="radio" name="face" id="screen" checked>
+<input type="radio" name="face" id="paper">
+<main>
+  <div class="intro">
+    <div><h1>有來有回</h1><p>我把我們的對話印成了票根。一人留一半。</p></div>
+    <div role="group" aria-label="查看版面" class="tabs"><label for="screen">網誌</label><label for="paper">紙本校樣</label></div>
+  </div>
+  <section class="pages" aria-label="三張票根">
+  {{range $index,$card := .Cards}}
+    <article>
+      <div class="entry">
+        <div class="row"><time datetime="{{.Date}}">{{.Stamp}}</time><span>✳</span></div>
+        <h2>{{.Title}}</h2>
+        <svg aria-hidden="true" viewBox="0 0 94 78" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">
+        {{if eq $index 0}}
+          <path d="M21 29a8 8 0 0 1 5-14 8 8 0 0 1 13-5 9 9 0 0 1 16 2 8 8 0 0 1 13 8 7 7 0 0 1 4 10" fill="#fff8e1"/>
+          <path d="m17 28 58-3-7 43-39 2Z" fill="#fffaeb"/><path d="m27 28 8 41m5-41 4 40m8-40-1 40m14-41-5 40" stroke-width="5"/><path d="M36 17q4-4 7 1m7 2q1-5 7-4M79 9l5 5m-6 1 5-7"/>
+        {{else if eq $index 1}}
+          <path d="m10 45 17-17v-9h6v10l14 16M15 41v22h27V41m-18 7h9v15M51 65h27m-9 0V19m-8 0h16l-3 12H64Zm8-5v5"/>
+          <path d="M44 9a12 12 0 0 0 12 16A13 13 0 0 1 44 9Z" fill="currentColor"/><path d="M6 70h50m22-30 3 6m-18-6-4 6M14 10h6m-3-3v6"/>
+        {{else}}
+          <rect x="17" y="14" width="60" height="53" rx="5" fill="#fff9ef"/>
+          <path d="M17 28h60M30 8v11M64 8v11M27 38h4m10 0h4m10 0h4m7 0h3M27 52h4m10 0h4m22 0h3"/>
+          <path d="M60 46c11 11-6 18-10 8-4-7 6-13 12-10"/>
+        {{end}}
+        </svg>
+      </div>
+      <div class="thread">
+        <div class="author">{{.From}}</div><p>{{.Text}}</p>
+      </div>
+      <div class="stub">
+        <div class="screen author">C O R N E R　／　R – 03</div>
+        <div class="paper author">{{.To}}</div>
+        <div class="strip">
+          {{range .Cells}}
+            <data value="{{.Value}}" style="--slot:{{.Rank}};--height:{{.Height}}px"><span>{{.Glyph}}</span></data>
+          {{end}}
+        </div>
+      </div>
+    </article>
+  {{end}}
+  </section>
+  <footer>
+    <div><strong>R–03　/　試印</strong><p>檔案規格在主機上。這份校樣和下載包用的是同一份列印檔。</p>
+      <details>
+        <summary>怎麼用 JavaScript 試印？</summary>
+        <p>在校樣分頁的開發者工具裡編輯 <code>window.R03</code> 的三個函式。要保留程式碼，可以解壓縮後編輯 <code>starter.js</code>，再用瀏覽器開啟同一個資料夾裡的 <code>proof.html</code>。</p>
+        <p><code>paperBytes()</code> 傳回 48 個位元組的 <code>Uint8Array</code>。<code>makeKey(info)</code> 傳回 Web Crypto 的 <code>CryptoKey</code>。<code>trace(records)</code> 傳回重新排列的資料列。</p>
+        <p>按「執行 starter.js」試印。成功後，把下載的 <code>reply.jwe</code> 交回書桌上的主機。</p>
+      </details>
+    </div>
+    <div class="row"><output id="status" aria-live="polite"></output><button id="tryprint" type="button" disabled>執行 starter.js</button></div>
+  </footer>
+</main>
+</body>
+</html>

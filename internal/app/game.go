@@ -113,7 +113,7 @@ func (a *App) handleRestore(w http.ResponseWriter, r *http.Request) {
 			choices = append(choices, photo)
 		}
 	}
-	a.render(w, r, "restore", pageData{Title: "還原首頁", Photos: choices, Posts: posts, Drafts: story.Drafts})
+	a.render(w, r, "restore", pageData{Title: "還原首頁", Photos: choices, Posts: a.publicPosts(), Drafts: story.Drafts})
 }
 
 func (a *App) handleEnding(w http.ResponseWriter, r *http.Request) {
@@ -121,7 +121,7 @@ func (a *App) handleEnding(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/restore", http.StatusSeeOther)
 		return
 	}
-	a.render(w, r, "ending", pageData{Title: "片尾", Posts: posts, Drafts: story.Drafts})
+	a.render(w, r, "ending", pageData{Title: "片尾", Posts: a.publicPosts(), Drafts: story.Drafts})
 }
 
 func (a *App) showArchive(w http.ResponseWriter, r *http.Request) {

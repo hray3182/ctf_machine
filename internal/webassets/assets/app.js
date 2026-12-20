@@ -4,9 +4,11 @@
   const $$ = (s, root = document) => Array.from(root.querySelectorAll(s));
   const root = document.documentElement;
   const page = root.dataset.page;
-  const saveKey = 'storyctf.progress.v1';
-  const bookmark = 'storyctf.read.v1';
-  const chapterNames = ['後台草稿', '遺失的照片', '最後的部署'];
+  const challenge = root.dataset.edition === 'challenge';
+  const saveKey = challenge ? 'corner.press.progress' : 'storyctf.progress.v1';
+  const bookmark = challenge ? 'corner.press.read' : 'storyctf.read.v1';
+  const chapterNames = $$('.chapter-copy strong').map(el => el.textContent);
+  const archiveOpen = (state, count) => challenge ? count >= 2 : !!state.preview || count === 3;
   const read = (key) => {
     try { return localStorage.getItem(key); } catch { return null; }
   };
@@ -42,7 +44,7 @@
     if (event.clientX < b.left || event.clientX > b.right || event.clientY < b.top || event.clientY > b.bottom || el.id === 'lightbox') el.close();
   }));
   const errorText = {
-    wrong_flag: '這段 Flag 對不上，請檢查大小寫和括號。',
+    wrong_flag: challenge ? '這組編號對不上。你可以回去核對順序，剛才填的內容會留著。' : '這段 Flag 對不上，請檢查大小寫和括號。',
     empty_flag: '請先貼上 Flag。',
     bad_progress: '讀不到存檔。請重新匯入，或在「遊戲進度」重置。',
     bad_request: '格式不對，請檢查輸入的內容。',
@@ -83,7 +85,7 @@
     raw = state.events.length ? JSON.stringify(saved) : '';
     const value = raw || null;
     if (value !== read(saveKey) && !write(saveKey, value)) toast('瀏覽器無法儲存進度，離開前請匯出存檔。');
-    if (!state.preview && data.completed < 3) write(bookmark, null);
+    if (!archiveOpen(state,data.completed)) write(bookmark, null);
     render();
   }
   function render() {
@@ -141,7 +143,7 @@
       if (read(saveKey) !== previous) return;
       apply(data);
       if (data.completed !== Number(root.dataset.completed) || !!data.state.restored !== (root.dataset.restored === 'true') ||
-          (!!data.state.preview || data.completed === 3) !== (root.dataset.archive === 'true')) {
+          archiveOpen(data.state, data.completed) !== (root.dataset.archive === 'true')) {
         if (navigator.cookieEnabled && !sessionStorage.getItem('storyctf.resync')) {
           sessionStorage.setItem('storyctf.resync', '1');
           location.reload();
@@ -177,10 +179,17 @@
     try {
       await ready;
       if (raw && !saved) throw new Error(errorText.bad_progress);
+      const previous = state.events.length;
       const data = await post('/api/flag', { flag: value.trim(), progress: saved || null });
+      if (challenge && previous === data.state.events.length) {
+        message.textContent = '第 ' + data.chapter + ' 章已經解開了。請填下一組編號。';
+        button.disabled = false;
+        return;
+      }
       apply(data);
       const text = `第 ${data.chapter} 章已完成。`;
-      if (page === 'portal') reload(text);
+      if (challenge) location.replace('/?won=' + data.chapter + '#solved');
+      else if (page === 'portal') reload(text);
       else {
         message.textContent = text;
         $('[data-unlock="' + data.chapter + '"]')?.scrollIntoView({block:'nearest'});
@@ -222,10 +231,15 @@
       let body = {};
       if (action === 'undo') body.progress = saved;
       if (action === 'import') body.progress = parseSave($('#blob').value.trim());
-      const ask = {reset:'要清除進度並登出後台嗎？', undo:'要回到上一步嗎？', import:'要用這份存檔取代目前的進度嗎？'};
+      const ask = {reset:challenge ? '要清除通關進度、所有筆記和終端機紀錄嗎？' : '要清除進度並登出後台嗎？', undo:'要回到上一步嗎？', import:'要用這份存檔取代目前的進度嗎？'};
       if ((action !== 'import' || state.events.length) && !window.confirm(ask[action])) return;
       const data = await post('/api/progress/' + action, body);
       apply(data);
+      if (challenge && action === 'reset') {
+        try {
+          Object.keys(localStorage).filter(k => k.startsWith('corner.desk.')).forEach(k => write(k,null));
+        } catch { /* optional */ }
+      }
       if (action !== 'undo') write(bookmark, null);
       reload({reset:'已重置，可以重新開始。',undo:'已回溯一步。',import:'已匯入存檔。'}[action]);
     } catch (err) { msg.textContent = err.message; }
@@ -254,7 +268,7 @@
   $('#download')?.addEventListener('click', () => {
     const link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob([raw], {type:'application/json'}));
-    link.download = 'corner-save.json';
+    link.download = challenge ? 'corner-challenge.json' : 'corner-save.json';
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 3000);
   });

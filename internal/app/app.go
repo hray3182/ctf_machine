@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"storyctf/internal/puzzles"
 	"storyctf/internal/story"
 	"storyctf/internal/verify"
 	"storyctf/internal/webassets"
@@ -26,6 +27,7 @@ type Config struct {
 	ProgressSecret string
 	Validator      verify.Validator
 	Dev            bool
+	Challenge      bool
 }
 
 // App owns the template set, the sandbox and the signing keys.
@@ -38,21 +40,25 @@ type App struct {
 	cookie  string
 	tmpl    *templates
 	archive *story.Archive
+	book    *puzzles.Book
 }
 
-// New prepares the data directory, seeds the fake WordPress tree and builds the
-// templates. It does not start listening.
+// New prepares the selected edition's data and templates. Only the classic
+// edition needs a simulated WordPress file tree.
 func New(cfg Config) (*App, error) {
 	if cfg.DataDir == "" {
 		return nil, fmt.Errorf("data dir is required")
 	}
-	if cfg.Validator == nil {
+	if cfg.Validator == nil && !cfg.Challenge {
 		return nil, fmt.Errorf("validator is required")
 	}
 	if err := os.MkdirAll(cfg.DataDir, 0o700); err != nil {
 		return nil, err
 	}
 
+	if cfg.Challenge {
+		cfg.ProgressSecret += ":press-v1"
+	}
 	pk := sha256.Sum256([]byte(cfg.ProgressSecret + ":progress"))
 	sk := sha256.Sum256([]byte(cfg.ProgressSecret + ":session"))
 
@@ -69,10 +75,20 @@ func New(cfg Config) (*App, error) {
 		session: sk[:],
 		cookie:  "wordpress_logged_in_" + md5hex(cfg.BaseURL),
 	}
-	if err := a.seed(); err != nil {
+	if cfg.Challenge {
+		a.book, err = puzzles.New(archive)
+		if err != nil {
+			return nil, err
+		}
+		a.cfg.Validator = a.book
+		a.cookie += "_press"
+	} else if err := a.seed(); err != nil {
 		return nil, err
 	}
-	a.tmpl = newTemplates()
+	a.tmpl, err = newTemplates(cfg.Challenge, false)
+	if err != nil {
+		return nil, err
+	}
 	return a, nil
 }
 
@@ -94,7 +110,23 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("GET /photos/{name}", a.handlePhoto)
 	mux.HandleFunc("GET /restore", a.handleRestore)
 	mux.HandleFunc("GET /ending", a.handleEnding)
+	mux.HandleFunc("GET /site/{$}", a.handleSite)
+	mux.HandleFunc("GET /site/post/{slug}", a.handlePost)
+	if a.book != nil {
+		a.mountChallenge(mux)
+	} else {
+		a.mountClassic(mux)
+	}
+	a.mountProgress(mux)
+	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		_, _ = w.Write([]byte("ok\n"))
+	})
+	mux.HandleFunc("/", a.handleNotFound)
+	return a.middleware(mux)
+}
 
+func (a *App) mountClassic(mux *http.ServeMux) {
 	// WordPress login / logout.
 	mux.HandleFunc("GET /wp-login.php", a.handleLogin)
 	mux.HandleFunc("POST /wp-login.php", a.handleLoginPost)
@@ -111,8 +143,6 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("GET /wp-content/plugins/corner-backup/download.php", a.requireAdmin(a.handleBackupDownload))
 
 	// Public WordPress-ish surface.
-	mux.HandleFunc("GET /site/{$}", a.handleSite)
-	mux.HandleFunc("GET /site/post/{slug}", a.handlePost)
 	mux.HandleFunc("GET /readme.html", a.handleReadme)
 	mux.HandleFunc("GET /robots.txt", a.handleRobots)
 	mux.HandleFunc("GET /wp-json/{$}", a.handleRESTIndex)
@@ -125,22 +155,15 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("GET /internal", a.handleInternal)
 	mux.HandleFunc("POST /internal", a.handleInternalPost)
 	mux.HandleFunc("POST /api/internal/deploy", a.handleDeployAPI)
+}
 
+func (a *App) mountProgress(mux *http.ServeMux) {
 	// Progress + flag validation.
 	mux.HandleFunc("POST /api/flag", a.handleFlag)
 	mux.HandleFunc("POST /api/progress/import", a.handleProgressImport)
 	mux.HandleFunc("POST /api/progress/undo", a.handleProgressUndo)
 	mux.HandleFunc("POST /api/progress/reset", a.handleProgressReset)
 	mux.HandleFunc("POST /api/progress/restore", a.handlePublish)
-
-	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
-		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-		_, _ = w.Write([]byte("ok\n"))
-	})
-
-	mux.HandleFunc("/", a.handleNotFound)
-
-	return a.middleware(mux)
 }
 
 func (a *App) middleware(next http.Handler) http.Handler {

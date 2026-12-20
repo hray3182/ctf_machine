@@ -1,0 +1,46 @@
+{{define "logTools"}}
+  <div class="log-tools">
+    <button data-dialog="hints">{{template "icon" "help"}} 看提示</button>
+    {{if ge .Completed 3}}<a href="/restore">還原首頁 {{template "icon" "right"}}</a>
+    {{else}}<button data-dialog="submit">{{template "icon" "flag"}} 輸入 Flag</button>{{end}}
+  </div>
+{{end}}
+{{define "slipTab"}}<button type="button" aria-pressed="false" data-view="slips">回條</button>{{end}}
+{{define "logAction"}}
+  <button class="secondary slips-next" type="button" data-open-slips>回去核對六張回條 {{template "icon" "right"}}</button>
+{{end}}
+{{define "slipPanel"}}
+  <section class="slip-book" aria-label="六張回條" tabindex="0">
+    <header><h2>六張回條</h2><button type="button" data-download="slips">{{template "icon" "file"}} 下載紀錄 .txt</button></header>
+    <div class="slip-inner">
+      <div class="sync-strip">
+        <div>校時單 <time>{{.Trial.CalibrationStamp}}</time></div>
+        <span>{{.Trial.CalibrationText}}</span>
+      </div>
+      <details class="slip-guide" open>
+        <summary>阿哲寫在校時單背面的字</summary>
+        <p>那天小芸問我，她來找我的紀錄在哪裡。我真的把那句話存進了網站，還順手印了張校時單。</p>
+        <p>校時單跟備註是同一分鐘存的。印表機的鐘一直沒調過，網站和手機才是準的。</p>
+        <p>這六次，小芸一傳訊息來，機器就印了一張回條。她等了幾分鐘，我才打字回她第一句？</p>
+        <p>只算我們自己打的字。照片、轉貼、通話和收回的訊息都跳過。</p>
+        <p>對一下我回她那天的部署紀錄。從 00 順時針走，先走部署時間的分鐘數，再走她等的分鐘數。停在哪一格，就抄那兩個字。</p>
+        <p>最後照收訊時間排，最早的放前面。</p>
+      </details>
+      <div class="slip-tabs" role="group" aria-label="回條票號和你圈的字">
+      {{range .Trial.Receipts}}<button type="button" data-slip="{{.Serial}}">{{.Serial}}<span>··</span></button>{{end}}
+      </div>
+      {{range $i,$r:=.Trial.Receipts}}
+        <article class="receipt" id="slip-{{.Serial}}" data-serial="{{.Serial}}" aria-label="回條 {{.Serial}}" {{if gt $i 0}}hidden{{end}}>
+          <div class="dial">
+            <div class="stamp-center"><b>Nº {{.Serial}}</b><time>{{.Stamp}}</time><small>收訊時間</small></div>
+            {{range $n,$cell:=.Cells}}
+              <button type="button" data-cell="{{$cell}}" style="--pos:{{$n}}" aria-pressed="false"><small>{{printf "%02d" $n}}</small>{{$cell}}</button>
+            {{end}}
+          </div>
+        </article>
+      {{end}}
+      <p class="slip-tip">點格子可以圈起來，再點一次就會擦掉。</p>
+      <label class="jot">計算筆記<textarea data-note="slip-notes" placeholder="票號、收訊和回覆的時間、她等了多久……" rows="3" maxlength="4096"></textarea></label>
+    </div>
+  </section>
+{{end}}

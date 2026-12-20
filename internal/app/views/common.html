@@ -1,6 +1,6 @@
 {{define "icon"}}<svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#{{.}}"></use></svg>{{end}}
 {{define "head"}}<!doctype html>
-<html lang="zh-Hant-TW" data-page="{{.Page}}" data-save="{{.Save}}" data-completed="{{.Completed}}" data-restored="{{.Restored}}" data-archive="{{.HasArchive}}">
+<html lang="zh-Hant-TW" data-page="{{.Page}}" data-edition='{{block "edition" .}}classic{{end}}' data-save="{{.Save}}" data-completed="{{.Completed}}" data-restored="{{.Restored}}" data-archive="{{.HasArchive}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,13 +9,14 @@
 <link rel="icon" href="/assets/corner.svg">
 <link rel="stylesheet" href="/assets/style.css">
 <script defer src="/assets/app.js"></script>
+{{block "trialHead" .}}{{end}}
 {{end}}
 {{define "brand"}}<a class="wordmark" href="/" aria-label="角落，回到案情板">{{template "icon" "cup"}}<span>CORNER</span></a>{{end}}
 {{define "audio"}}<button type="button" class="icon-btn audio" data-audio aria-label="開啟背景音樂" title="開啟背景音樂" aria-pressed="false">{{template "icon" "mute"}}{{template "icon" "sound"}}</button>{{end}}
 {{define "close"}}<button class="icon-btn close" type="button" aria-label="關閉" data-close>{{template "icon" "close"}}</button>{{end}}
 {{define "home"}}<a class="inline-link" href="/">{{template "icon" "left"}} 案情板</a>{{end}}
 {{define "progress-link"}}<a class="inline-link" href="/#progress" aria-label="還原進度 {{.Completed}} / 3">{{template "icon" "archive"}}<span data-count>{{.Completed}}</span> / 3</a>{{end}}
-{{define "footer"}}<div class="notification" role="status" hidden></div>
+{{define "footer"}}{{block "puzzleExtras" .}}{{end}}<div class="notification" role="status" hidden></div>
 <noscript>請開啟 JavaScript，才能記錄進度和讀取備份。</noscript>
 </body></html>{{end}}
 {{define "pass"}}

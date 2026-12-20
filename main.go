@@ -20,14 +20,16 @@ import (
 
 var (
 	version        = "0.2.0"
+	edition        = "classic"
 	progressSecret = "dev-progress-secret-change-me"
 )
 
 func main() {
 	var (
-		addr            = flag.String("addr", "127.0.0.1:18787", "listen address (fixed port; localStorage is origin-bound)")
+		addr            = flag.String("addr", "", "listen address (default 127.0.0.1:18787, or 127.0.0.1:18789 in the challenge edition)")
 		dataDir         = flag.String("data", "", "data directory (default: user cache dir/StoryCTF)")
 		dev             = flag.Bool("dev", false, "reload templates and frontend assets from the project directory")
+		challenge       = flag.Bool("challenge", edition == "challenge", "play the revision, print room and receipt puzzles")
 		noOpen          = flag.Bool("no-open", false, "do not open the browser")
 		validatorMode   = flag.String("validator", "local", "flag validator: local or cloud")
 		validatorURL    = flag.String("validator-url", "", "cloud validator URL (Apps Script /exec)")
@@ -36,6 +38,18 @@ func main() {
 		resetData       = flag.Bool("reset", false, "delete the data directory before starting")
 	)
 	flag.Parse()
+	if *addr == "" {
+		*addr = "127.0.0.1:18787"
+		if *challenge {
+			*addr = "127.0.0.1:18789"
+		}
+	}
+	if *challenge {
+		if *printFlags || *resetData || *validatorMode != "local" {
+			log.Fatal("the challenge edition uses its own offline puzzles and browser saves")
+		}
+		version = "0.3.0"
+	}
 
 	if *printFlags {
 		printFlagsAndExit()
@@ -61,6 +75,9 @@ func main() {
 			log.Fatal(err)
 		}
 		dir = filepath.Join(cache, "StoryCTF")
+		if *challenge {
+			dir = filepath.Join(dir, "challenge")
+		}
 	}
 	if *resetData {
 		if err := os.RemoveAll(dir); err != nil {
@@ -71,7 +88,9 @@ func main() {
 	var v verify.Validator
 	switch *validatorMode {
 	case "local":
-		v = verify.NewLocal(chapters.All())
+		if !*challenge {
+			v = verify.NewLocal(chapters.All())
+		}
 	case "cloud":
 		if *validatorURL == "" {
 			log.Fatal("--validator=cloud requires --validator-url")
@@ -88,6 +107,7 @@ func main() {
 		ProgressSecret: progressSecret,
 		Validator:      v,
 		Dev:            *dev,
+		Challenge:      *challenge,
 	})
 	if err != nil {
 		log.Fatal(err)
