@@ -10,6 +10,8 @@
 
 從 [GitHub Releases](https://github.com/hray3182/ctf_machine/releases/latest) 下載 `corner-play.exe`（或含說明與授權檔的 `corner-play-windows-amd64.zip`），直接雙擊執行即可，不需要安裝 Go 或其他環境。啟動後會自動開啟 `http://127.0.0.1:18791/desk/`。
 
+過關拿到的 Flag 可以到[即時排行榜](https://ctf-rank.hraydev.xyz/)提交（也可透過 `docker compose up -d --build` 自行架設）。
+
 ### 從原始碼啟動
 
 需要 Go 1.24 以上版本：
