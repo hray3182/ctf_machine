@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>角落：上線前健檢 — 下載頁</title>
+  <style>
+    :root {
+      --bg: #fbfaf7;
+      --surface: #f2efe8;
+      --ink: #171717;
+      --muted: #5d5b56;
+      --faint: #8c8880;
+      --line: #dedad0;
+      --accent: #a9471b;
+      --accent-hover: #8f3a14;
+      --serif: "Noto Serif TC", "Source Han Serif TC", Georgia, serif;
+      --sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      --mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 56px 24px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+    .kicker {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    h1 {
+      margin: 10px 0 0;
+      font-family: var(--serif);
+      font-size: clamp(32px, 5vw, 44px);
+      line-height: 1.2;
+      font-weight: 700;
+    }
+    .lead {
+      margin: 14px 0 0;
+      font-size: 17px;
+      line-height: 1.65;
+      color: var(--muted);
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 22px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 16px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .btn.primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn.primary:hover {
+      background: var(--accent-hover);
+    }
+    .btn.secondary {
+      background: #fff;
+      color: var(--ink);
+      border-color: var(--line);
+    }
+    .btn.secondary:hover {
+      background: var(--surface);
+    }
+    .btn small {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      font-weight: 500;
+      opacity: 0.85;
+    }
+    .section {
+      border-top: 1px solid var(--line);
+      padding-top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 20px;
+      font-weight: 700;
+    }
+    ol.steps {
+      margin: 0;
+      padding: 0 0 0 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+    code {
+      font-family: var(--mono);
+      font-size: 0.88em;
+      background: var(--surface);
+      color: #6b2d10;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .note {
+      background: var(--surface);
+      border-left: 3px solid var(--accent);
+      padding: 12px 16px;
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+    .note strong {
+      color: var(--ink);
+    }
+    .hashes {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: var(--faint);
+      overflow-wrap: anywhere;
+    }
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 14.5px;
+    }
+    .links a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .links a:hover {
+      text-decoration: underline;
+    }
+    footer {
+      border-top: 1px solid var(--line);
+      padding-top: 18px;
+      font-size: 13.5px;
+      color: var(--faint);
+      line-height: 1.7;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="kicker">CORNER / CTF · v1.0.0</div>
+      <h1>角落：上線前健檢</h1>
+      <p class="lead">本機單人 Web 安全靶機，免裝環境，Windows 下載執行檔直接開打。</p>
+    </header>
+
+    <div class="actions">
+      <a class="btn primary" href="/corner-play.exe" download="corner-play.exe">
+        下載 corner-play.exe <small>14.4 MB</small>
+      </a>
+      <a class="btn secondary" href="/corner-play-windows-amd64.zip" download="corner-play-windows-amd64.zip">
+        下載 ZIP 壓縮包 <small>9.2 MB</small>
+      </a>
+      <a class="btn secondary" href="https://ctf-rank.hraydev.xyz/" target="_blank" rel="noopener">
+        前往即時排行榜
+      </a>
+    </div>
+
+    <section class="section">
+      <h2>啟動方式</h2>
+      <ol class="steps">
+        <li>下載 <code>corner-play.exe</code> 並雙擊執行（不需要安裝 Go、Docker 或 PHP）。</li>
+        <li>程式啟動後會自動開啟瀏覽器到 <code>http://127.0.0.1:18791/desk/</code>。</li>
+        <li>遊玩期間保留黑色終端機視窗，結束時關掉視窗或按 <code>Ctrl+C</code> 即可。</li>
+        <li>每過一關拿到 <code>FLAG{...}</code> 後，直接到 <a href="https://ctf-rank.hraydev.xyz/" style="color:var(--accent);font-weight:600;">ctf-rank.hraydev.xyz</a> 提交登錄名次。</li>
+      </ol>
+      <div class="note">
+        <strong>Windows SmartScreen 提示：</strong>因執行檔未簽署商業憑證，首次開啟若跳出「Windows 已保護您的電腦」，點選「其他資訊」→「仍要執行」即可。所有模擬資料僅存於記憶體，不會修改本機檔案。
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>檔案驗證（SHA-256）</h2>
+      <div class="hashes">
+        <div>corner-play.exe: e02254a8439132114438fa760b83f8c5401beb82d0cc40543873f52c0e362195</div>
+        <div>corner-play-windows-amd64.zip: 49eb5129e17294a0a2dee1b275d5a7be5be33dfd854b0ec90b2d0947bb2d232f</div>
+      </div>
+      <div class="links">
+        <a href="https://ctf-rank.hraydev.xyz/" target="_blank" rel="noopener">即時排行榜（ctf-rank.hraydev.xyz）</a>
+      </div>
+    </section>
+
+    <footer>
+      <div>網路安全期末報告 · 組員：C112156233 蘇泓叡 · C115151130 王奕加 · C112152252 黃鼎鈞</div>
+    </footer>
+  </main>
+</body>
+</html>

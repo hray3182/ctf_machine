@@ -1,0 +1,7 @@
+/corner-play.exe
+  Content-Type: application/octet-stream
+  Content-Disposition: attachment; filename="corner-play.exe"
+
+/corner-play-windows-amd64.zip
+  Content-Type: application/zip
+  Content-Disposition: attachment; filename="corner-play-windows-amd64.zip"
