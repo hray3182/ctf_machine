@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>角落：上線前健檢 · Flag 排行榜</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="tag">CORNER / CTF</span>
+      <h1>角落：上線前健檢 · 排行榜</h1>
+    </div>
+    <div class="top-actions">
+      <span class="live-pill" id="liveStatus"><i class="dot"></i>即時更新</span>
+      <span class="stat-pill" id="summaryStats">0 人上榜 · 0 筆過關</span>
+      <button type="button" class="ghost-btn" id="projectorBtn" aria-pressed="false">投影模式</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="submit-card" id="submitCard" aria-label="提交 Flag">
+      <form id="submitForm" class="submit-form" autocomplete="on">
+        <label class="field">
+          <span>學號</span>
+          <input id="studentId" name="student_id" type="text" maxlength="32" placeholder="例如 C110156101" required>
+        </label>
+        <label class="field">
+          <span>姓名</span>
+          <input id="studentName" name="name" type="text" maxlength="32" placeholder="輸入姓名" required>
+        </label>
+        <label class="field flag-field">
+          <span>Flag</span>
+          <input id="flagInput" name="flag" type="text" maxlength="128" placeholder="FLAG{...}" autocomplete="off" spellcheck="false" required>
+        </label>
+        <button type="submit" class="submit-btn" id="submitBtn">提交驗證</button>
+      </form>
+      <div class="feedback" id="feedback" role="status" aria-live="polite" hidden></div>
+    </section>
+
+    <section id="boardRoot" class="board-cols" aria-label="四關排行榜" aria-live="polite"></section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

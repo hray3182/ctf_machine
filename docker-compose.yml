@@ -1,0 +1,20 @@
+services:
+  scoreboard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: corner-scoreboard
+    restart: unless-stopped
+    ports:
+      - "${SCOREBOARD_PORT:-8090}:8090"
+    environment:
+      TZ: Asia/Taipei
+      ADDR: ":8090"
+      DATA_FILE: /data/scoreboard.json
+      # Optional: set ADMIN_KEY to enable /api/admin/export.csv and /api/admin/reset
+      ADMIN_KEY: "${ADMIN_KEY:-}"
+    volumes:
+      - scoreboard_data:/data
+
+volumes:
+  scoreboard_data:

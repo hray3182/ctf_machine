@@ -1,0 +1,9 @@
+.git
+dist
+docs
+tools
+jar
+*.log
+*.exe
+storyctf
+internal/app/testdata/node_modules
